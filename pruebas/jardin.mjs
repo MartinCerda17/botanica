@@ -25,6 +25,18 @@ try {
   assert.notEqual(enero, abril)
   await toca('hora:noche', 1100); assert(await di(() => document.body.classList.contains('noche')))
   await toca('hora:dia', 1100)
+  // El maíz es semilla hasta abril y desde mayo crece de tamaño, con sus hojas: nunca una vara pelona.
+  const milpa = async (mes) => { await mancha(mes); return di(async () => { await new Promise((r) => setTimeout(r, 120)); const g = jardin.P.grupos.get('maiz'); return [g.t[0] / g.adulta.t[0], g.crece[0], g.sale.reduce((s, k) => s + k.n, 0)] }) }
+  await haz('mira:maiz'); await hasta(() => !jardin.P.cam.volando)
+  const anio = {}; for (const m of [3, 4, 5, 7, 11]) anio[m] = await milpa(m)
+  assert.deepEqual(anio[3], [0, 0, 0], 'en abril todavía es semilla: ' + anio[3])
+  for (const [m, de, a] of [[4, 0.1, 0.35], [5, 0.5, 0.95], [7, 0.99, 1.01], [11, 0.95, 1.01]]) assert(anio[m][0] > de && anio[m][0] < a && anio[m][1] === 1 && anio[m][2] > 0, `maíz en el mes ${m + 1}: ${anio[m]}`)
+  // Al elegir una planta que todavía es semilla, los meses avanzan hasta su flor y se ve crecer.
+  await milpa(3); await haz('planta:maiz', 60)
+  assert.match(await di(() => document.getElementById('aviso').textContent), /^En abril es semilla/)
+  await hasta(() => !jardin.M.anda && Math.abs(jardin.P.mes - 7.5) < 0.05)
+  assert.equal(await di(() => document.querySelector('#ficha .estado').textContent.includes('En flor')), true)
+  await haz('cierra')
   // Caminar, regresar con Escape y pasar el año completo.
   await haz('pie', 300); await hasta(() => jardin.P.cam.modo === 'pie')
   await p.keyboard.press('Escape'); await hasta(() => jardin.P.cam.modo !== 'pie')
@@ -34,6 +46,10 @@ try {
   await p.keyboard.press('Escape'); assert(!(await di(() => jardin.M.tour)))
   // El botón de regresar del navegador sale de la lámina, no de la sala.
   await haz('planta:arce', 200); await haz('estudia:arce.hoja'); await hasta(() => jardin.modo === 'estudio' && jardin.E.listo)
+  // En el Estudio, el maíz a medio crecer también es chico, con todas sus hojas y ninguna bajo la tierra.
+  await haz('estudia:maiz.planta'); await hasta(() => jardin.E.id === 'maiz' && jardin.E.lamina === 'planta' && jardin.E.listo)
+  const [hojas, suelo] = await di(() => { const E = jardin.E; E.L.perillas.vida(0.5); for (let i = 0; i < 60; i++) E.anima(0.05); let o; E.L.G.traverse((x) => { if (x.userData.parte === 'follaje') o = x }); const y = o.geometry.attributes.position; let m = 9; for (let i = 0; i < y.count; i++) m = Math.min(m, y.getY(i)); return [o.userData.ind.getY(0), o.position.y + m * o.scale.y] })
+  assert(hojas === 1 && suelo >= 0, `maíz joven en el Estudio: hojas ${hojas}, la más baja a ${suelo}`)
   await p.goBack({ waitUntil: 'domcontentloaded' }).catch(() => {}); await hasta(() => jardin.modo === 'jardin')
   // Con otra hoja encima el jardín no gasta batería.
   await haz('herbario', 200)

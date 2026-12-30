@@ -35,7 +35,7 @@ export function parque({ R, foto, lienzo, nivel = 2, calma = false, avisa = () =
   // mes: el que se ve; meta: hacia dónde va; brota: ola de crecimiento con la que nace el jardín.
   let mes = 3.45, meta = 3.45, brota = 0, creciendo = true, listo = false, cambio = 0, pendiente = 0
   const grupos = new Map(), troncos = new Map(), plano = { L: null, camino: () => 0 }
-  const cam = paseo(lienzo, { altura: (x, z) => (G ? G.altura(x, z) : 0) }, { limite: 112, cerca: 3, lejos: 330, fov: 38, quieta: calma, alTocar, alMover: (x) => avisa('camara', x), estorbos: (x, z) => troncos.get((x >> 3) * 4096 + (z >> 3)) || [] })
+  const cam = paseo(lienzo, { altura: (x, z) => (G ? G.altura(x, z) : 0) }, { limite: 112, cerca: 3, lejos: 330, fov: 38, quieta: calma, alTocar, alMover: (x) => avisa('camara', x), estorbos: (x, z) => (troncos.get((x >> 3) * 4096 + (z >> 3)) || []).filter((s) => !s.anual || cam.modo !== 'pie' || crecido(s.anual, mes) > 0.3) })
   const F = new T.Frustum(), som = new T.Vector3(), cen = new T.Vector3(), v3 = new T.Vector3(), frente = new T.Vector3()
   cam.pon({ x: 0, z: 14, d: 236, alza: 0 })
   // Se construye por pasos cortos para no congelar la página.
@@ -60,13 +60,15 @@ export function parque({ R, foto, lienzo, nivel = 2, calma = false, avisa = () =
       const sp = forma(id), alta = altas.includes(id), l = (q.hierba < 1 && (id === 'hierba' || id === 'helechito') ? L[id].filter((_, i) => (i * 0.618) % 1 < q.hierba) : L[id]).map((p) => ({ ...p, y: p.agua ? 0.03 : G.altura(p.x, p.z) - 0.04 }))
       // En una cama las matas se traslapan: cada una lleva menos plantas y su versión con volumen sólo se usa muy de cerca.
       const cama = l.length > 40 && sp.mata && id !== 'hierba' && id !== 'helechito' && id !== 'cola' && id !== 'nenufar'
-      const E = especie(R, cama ? { ...sp, mata: { ...sp.mata, n: max(2, Math.round(sp.mata.n * 0.55)) } } : sp, { px: alta ? q.px : q.baja, variantes: alta && l.length > 5 && nivel ? 2 : 1, detalle: q.detalle * (cama ? 0.85 : sp.mata && sp.florece ? 0.66 : sp.alto < 3.2 ? 0.8 : 1) }), p = DE_MODELO[id]
+      // Las hojas del maíz son tan delgadas que su retrato de lejos sale cortado: conserva su volumen al doble de distancia.
+      const E = especie(R, cama ? { ...sp, mata: { ...sp.mata, n: max(2, Math.round(sp.mata.n * 0.55)) } } : sp, { px: alta ? q.px : q.baja, variantes: alta && l.length > 5 && nivel ? 2 : 1, detalle: q.detalle * (cama ? 0.85 : sp.mata && sp.florece ? 0.66 : anual(id) && sp.tronco ? 1.6 : sp.alto < 3.2 ? 0.8 : 1) }), p = DE_MODELO[id]
       if (p) E.temporada.value.set(...temporadaDe(p, mes))
       const g = B.siembra(E, l, alta ? { foto: sp.alto > 20 && nivel ? 1.25 : sp.alto > 7 ? 1 : 0.7 } : { lejos: false, alcance: id === 'hierba' ? q.alcance * 0.5 : q.alcance, celda: 12, ligera: !!(sp.mata && sp.florece) })
       Object.assign(g, { id, p, lista: l, anual: anual(id), hecha: E.temporada.value.toArray(), demora: Float32Array.from({ length: g.n }, (_, i) => hypot(g.x[i], g.z[i]) * 0.0125 + g.a[i] * 0.5) })
-      if (!calma) g.crece.fill(0)
+      if (g.anual && sp.tronco) g.adulta = { t: g.t.slice(), c: g.c.slice(), s: g.s.slice() }
+      if (!calma) crece(g, 0)
       grupos.set(id, g)
-      if (sp.tronco && !sp.leno && sp.alto > 1.4) for (const p of l) { const c0 = (p.x >> 3) * 4096 + (p.z >> 3); for (const [i, j] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]]) { const c = c0 + i * 4096 + j; if (!troncos.has(c)) troncos.set(c, []); troncos.get(c).push({ x: p.x, z: p.z, r: (sp.tronco.radio || 0.2) * p.talla * 1.25 }) } }
+      if (sp.tronco && !sp.leno && sp.alto > 1.4) for (const p of l) { const c0 = (p.x >> 3) * 4096 + (p.z >> 3); for (const [i, j] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]]) { const c = c0 + i * 4096 + j; if (!troncos.has(c)) troncos.set(c, []); troncos.get(c).push({ x: p.x, z: p.z, r: (sp.tronco.radio || 0.2) * p.talla * 1.25, anual: g.anual && id }) } }
       await da()
     }
     B.limpia()
@@ -122,20 +124,28 @@ export function parque({ R, foto, lienzo, nivel = 2, calma = false, avisa = () =
       else if (cambio <= 0) cambio = 0.05
     }
   }
+  // Cuánto ha crecido una planta, de 0 a 1. Los árboles crecen rama por rama. El maíz lleva hojas en todo el tallo
+  // y crece de tamaño: de joven es una planta chica con hojas, no una vara pelona.
+  function crece(g, c, i) {
+    if (i === undefined) { for (let j = 0; j < g.n; j++) crece(g, c, j); return }
+    const a = g.adulta, k = a ? c * ss(c, 0, 0.2) : 1
+    g.crece[i] = a ? +(k > 0) : c
+    if (a) ((g.t[i] = a.t[i] * k), (g.c[i] = a.c[i] * k), (g.s[i] = a.s[i] * k))
+  }
   function crecen(dt) {
     if (creciendo) {
       brota += dt
       let falta = false
       for (const g of grupos.values()) {
         const c = g.anual ? crecido(g.id, mes) : 1, dura = g.E.sp.alto > 4 ? 2.3 : 1.5
-        for (let i = 0; i < g.n; i++) { const u = limita((brota - g.demora[i]) / dura, 0, 1); if (u < 1) falta = true; g.crece[i] = c * (1 - (1 - u) ** 3) }
+        for (let i = 0; i < g.n; i++) { const u = limita((brota - g.demora[i]) / dura, 0, 1); if (u < 1) falta = true; crece(g, c * (1 - (1 - u) ** 3), i) }
       }
       if (!falta) termina()
-    } else for (const g of grupos.values()) if (g.anual) { const c = crecido(g.id, mes); if (g.ultimo !== c) { g.crece.fill(c); g.ultimo = c } }
+    } else for (const g of grupos.values()) if (g.anual) { const c = crecido(g.id, mes); if (g.ultimo !== c) { crece(g, c); g.ultimo = c } }
   }
   function termina() {
     creciendo = false
-    for (const g of grupos.values()) g.crece.fill(g.anual ? crecido(g.id, mes) : 1)
+    for (const g of grupos.values()) crece(g, g.anual ? crecido(g.id, mes) : 1)
     sombra()
     avisa('crecido')
   }
@@ -210,13 +220,15 @@ export function parque({ R, foto, lienzo, nivel = 2, calma = false, avisa = () =
     return true
   }
   // ---------- Tocar y elegir ----------
+  // Medidas de la planta ya crecida: así la cámara no se pega al suelo cuando apenas es un brote.
+  const medidas = (g, i) => { const k = (g.adulta || g).t[i]; return { talla: k, alto: g.alto * k, radio: g.radio * k } }
   function toca(x, y) {
     if (!listo) return null
     const ry = cam.rayo(x, y)
     let piso = null, s = ry.direction.y < 0 ? max(0, (34 - ry.origin.y) / ry.direction.y) : 0
     for (let k = 0; k < 420 && s < 700; k++) { v3.copy(ry.origin).addScaledVector(ry.direction, s); const e = v3.y - max(-0.05, G.altura(v3.x, v3.z)); if (e < 0.03) { piso = v3.clone(); break } s += max(0.05, e * 0.55) }
     const b = B.toca(ry, piso, { chicas: cam.actual.d < 95 || cam.modo === 'pie', vale: (g) => !!g.p })
-    if (b) return { tipo: 'planta', ...b, id: b.g.p.id }
+    if (b) return { tipo: 'planta', ...b, ...medidas(b.g, b.i), id: b.g.p.id }
     return piso ? { tipo: 'suelo', x: piso.x, z: piso.z, zona: zona(piso.x, piso.z) } : null
   }
   // En una pantalla angosta cabe menos a lo ancho: la cámara se aleja para que se vea completa.
@@ -228,7 +240,7 @@ export function parque({ R, foto, lienzo, nivel = 2, calma = false, avisa = () =
     const d = max(1.15, o.alto * (1.72 + 0.34 * ss(o.alto, 4, 14)) + o.radio * 0.5 + 0.35) * holga()
     cam.vuela({ x: o.x, z: o.z, d, alza: o.alto * 0.5, inc: o.alto > 5 ? -0.13 : 0.1, cerca: limita(o.alto * 0.8, 0.55, 4.5), az: mira(o, d) }, 2.4)
   }
-  // Se busca un ángulo sin troncos gruesos ni copas en medio, cerca del que ya se tenía.
+  // Se busca un ángulo sin troncos gruesos ni copas en medio, cerca del que ya se tenía. Lo que va a crecer cuenta como crecido.
   function mira(o, d) {
     const a0 = cam.actual.az
     let mej = a0, k = 1e9
@@ -237,11 +249,12 @@ export function parque({ R, foto, lienzo, nivel = 2, calma = false, avisa = () =
       let pena = Math.ceil(i / 2) * 0.35
       for (const g of grupos.values()) {
         if (g.E.sp.alto < 1.5) continue
+        const { t } = g.adulta || g
         for (let j = 0; j < g.n; j++) {
           if (g === o.g && j === o.i) continue
           const dx = g.x[j] - o.x, dz = g.z[j] - o.z, u = dx * sin(az) + dz * Math.cos(az)
           if (u < 0.4 || u > d) continue
-          const l = abs(dx * Math.cos(az) - dz * sin(az)), r = g.radio * g.t[j] * 0.55
+          const l = abs(dx * Math.cos(az) - dz * sin(az)), r = g.radio * t[j] * 0.55
           if (l < r + 0.4) pena += 1
         }
       }
@@ -259,10 +272,10 @@ export function parque({ R, foto, lienzo, nivel = 2, calma = false, avisa = () =
       const x = g.x[i], y = g.z[i]
       if (hypot(x, y) > 112) continue
       if (lejosDe && hypot(x - lejosDe.x, y - lejosDe.z) < min(1.5, g.radio)) continue
-      const d = lejosDe ? Math.random() * 10 : hypot(x - a.x, y - a.z) * 0.02 + abs(g.t[i] - 1) * 6 + (z && dentro(z, x, y) > 1.05 ? 9 : 0)
+      const d = lejosDe ? Math.random() * 10 : hypot(x - a.x, y - a.z) * 0.02 + abs((g.adulta || g).t[i] - 1) * 6 + (z && dentro(z, x, y) > 1.05 ? 9 : 0)
       if (d < k) ((k = d), (m = i))
     }
-    return m < 0 ? null : { tipo: 'planta', id, g, i: m, x: g.x[m], y: g.y[m], z: g.z[m], talla: g.t[m], alto: g.alto * g.t[m], radio: g.radio * g.t[m] }
+    return m < 0 ? null : { tipo: 'planta', id, g, i: m, x: g.x[m], y: g.y[m], z: g.z[m], ...medidas(g, m) }
   }
   // El ejemplar de una especie más cercano a un punto, para poner su letrero.
   function cercano(id, x, z, r) {
@@ -273,7 +286,7 @@ export function parque({ R, foto, lienzo, nivel = 2, calma = false, avisa = () =
     return m < 0 ? null : { x: g.x[m], y: g.y[m], z: g.z[m], alto: g.alto * g.t[m] * g.crece[m] }
   }
   // Una hierba que ya se secó o todavía es semilla.
-  const dormida = (id) => { const m = PLANTAS.find((p) => p.id === id).modelo; return anual(m) && crecido(m, mes) < 0.15 }
+  const dormida = (id, t = mes) => { const m = PLANTAS.find((p) => p.id === id).modelo; return anual(m) && crecido(m, t) < 0.15 }
   function pantalla(x, y, z) { v3.set(x, y, z).project(cam.C); return { x: ((v3.x + 1) / 2) * lienzo.clientWidth, y: ((1 - v3.y) / 2) * lienzo.clientHeight, ve: v3.z < 1 && abs(v3.x) < 1.02 && abs(v3.y) < 1.02 } }
   return {
     S, cam, D, abre, anima, mide, toca, elige, ejemplar, cercano, dormida, frente, pantalla, nivel, grupos, plano, PI,
@@ -281,6 +294,8 @@ export function parque({ R, foto, lienzo, nivel = 2, calma = false, avisa = () =
     get listo() { return listo },
     get creciendo() { return creciendo },
     get mes() { return mes },
+    // A qué mes va el calendario, aunque todavía no llegue.
+    get destino() { return meta },
     // Mover el mes: directo si se arrastra, con recorrido si se salta de un mes a otro.
     pon(m, ya) { meta = vuelta(m); if (ya || calma) { mes = vuelta(meta - 0.002) } },
     termina() { if (creciendo) termina() },

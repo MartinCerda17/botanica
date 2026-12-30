@@ -25,7 +25,7 @@ export function calendario(p, mes = -1) {
 export const formulaHtml = (f) => `<div class="formula">${formula(f).map((l) => l.map((x) => (x.sexo ? `<span><b>${x.t}</b>${x.sexo}</span>` : `<span><b>${esc(x.t)}</b>${x.d || ''}</span>`)).join('')).join('')}</div>`
 
 export function mirador({ P, lienzo, nota, avisa, escucha = () => '' }) {
-  let zona = null, solapa = 'flor', ficha = null, hora = 'dia', tour = 0, anda = 0, alta = false, freno = 0, tocado = false, tic = 0, mesA = -1, turno = 0, rotulos = [], vuelta5 = 0
+  let zona = null, solapa = 'flor', ficha = null, hora = 'dia', tour = 0, anda = 0, alta = false, freno = 0, tocado = false, tic = 0, viaje = null, mesA = -1, turno = 0, rotulos = [], vuelta5 = 0
   const lista = () => (solapa === 'flor' ? enFlor(mesDe(P.mes)) : solapa === 'fruto' ? conFruto(mesDe(P.mes)) : PLANTAS)
 
   // ---------- Dónde estoy ----------
@@ -81,8 +81,8 @@ export function mirador({ P, lienzo, nota, avisa, escucha = () => '' }) {
   }
   function centra() { const s = document.querySelector('.mini[aria-pressed="true"]'), b = $('tira'); if (s) b.scrollTo({ left: s.offsetLeft - b.offsetLeft - b.clientWidth / 2 + s.offsetWidth / 2, behavior: calma ? 'auto' : 'smooth' }) }
   // Un año completo en medio minuto.
-  function pasaAnio() { if (anda) return paraAnio(); anda = 1; tocado = true; if (!ficha && P.cam.modo !== 'pie' && P.cam.actual.d > 240) P.cam.vuela({ x: 0, z: 10, d: 205 }, 3); botones() }
-  function paraAnio() { if (anda) { anda = 0; botones() } }
+  function pasaAnio() { if (anda) return paraAnio(); anda = 1; viaje = null; tocado = true; if (!ficha && P.cam.modo !== 'pie' && P.cam.actual.d > 240) P.cam.vuela({ x: 0, z: 10, d: 205 }, 3); botones() }
+  function paraAnio() { if (anda) { anda = 0; viaje = null; botones() } }
 
   // ---------- Mandos ----------
   function mando() {
@@ -185,6 +185,7 @@ export function mirador({ P, lienzo, nota, avisa, escucha = () => '' }) {
     if (typeof o === 'string') o = P.ejemplar(o)
     const p = o && PLANTA[o.id]
     if (!p) return
+    if (viaje) paraAnio()
     const nueva = !ficha, f = $('ficha')
     tocado = true
     ficha = { id: p.id, o }
@@ -198,12 +199,14 @@ export function mirador({ P, lienzo, nota, avisa, escucha = () => '' }) {
     estadoFicha()
     tira()
     P.elige(o, { vuela })
+    if (vuela && !anda && P.dormida(p.id, P.destino)) nace(p)
     if (nueva && vuela) f.querySelector('.cuerpo').focus({ preventScroll: true })
     mando()
     avisa('ficha', p)
   }
   function cierra(mueve = true) {
     if (!ficha) return false
+    if (viaje) paraAnio()
     ficha = null
     $('ficha').hidden = true
     document.body.classList.remove('conFicha')
@@ -214,8 +217,20 @@ export function mirador({ P, lienzo, nota, avisa, escucha = () => '' }) {
     avisa('ficha', null)
     return true
   }
-  // Mueve el calendario a la mitad de su temporada de flor.
-  function florece() { const p = PLANTA[ficha?.id], m = p?.meses.flor; if (!m?.length) return; let i = 0; while (i < m.length && m.includes(((m[i] + 10) % 12) + 1)) i++; const a = m[i % m.length]; P.pon(vuelta(a - 1 + Math.min(m.length, 12) / 2), false) }
+  // El mes de en medio de su temporada de flor. Cae a mitad de ese mes: en la raya entre dos, el letrero dudaría.
+  function enFlorDe(p) { const m = p?.meses.flor; if (!m?.length) return null; let i = 0; while (i < m.length && m.includes(((m[i] + 10) % 12) + 1)) i++; return vuelta(Math.floor(m[i % m.length] - 1 + Math.min(m.length, 12) / 2) + 0.5) }
+  function florece() { const m = enFlorDe(PLANTA[ficha?.id]); if (m !== null) P.pon(m, false) }
+  // Una planta que todavía es semilla no se ve: los meses avanzan hasta su flor para verla crecer.
+  function nace(p) {
+    const a = enFlorDe(p), hoy = P.destino, [k, t] = estado(p, hoy), mes = (t) => minuscula(MESES[mesDe(t)])
+    if (a === null) return
+    nota(`En ${mes(hoy)} ${k === 'descansa' ? minuscula(t) : 'apenas brota'}. ${calma ? 'Así se ve en ' + mes(a) : 'Mira cómo crece'}`, 4200)
+    if (calma) return P.pon(a, true)
+    // Empieza cuando la cámara ya va llegando.
+    viaje = { a, falta: 1.3, paso: Math.max(1.2, vuelta(a - hoy) / 3.2) }
+    anda = 1
+    botones()
+  }
   function mira(id) { para(); cierra(false); P.cam.vista('aire'); encuadra(); P.elige(P.ejemplar(id)) }
   function coleccion(id, dura = 2.6) { const q = lugar(id); para(); cierra(false); P.cam.vuela({ ...q, d: id === 'lago' ? 58 : 82, inc: 0, alza: 0 }, dura) }
   function general(dura = 2.6) { para(); cierra(false); P.cam.vuela({ ...INICIO }, dura) }
@@ -246,7 +261,7 @@ export function mirador({ P, lienzo, nota, avisa, escucha = () => '' }) {
     avisa('paseo', true)
     const mio = ++turno, m = mesDe(P.mes) + 1
     for (const id of ['lago', 'mundo', 'bosque', 'desierto', 'huerto', 'flores', 'selva', 'flor']) {
-      const l = PLANTAS.filter((p) => p.col === id), v = l.filter((p) => p.flor && p.meses.flor.includes(m)), p = (v.length ? v : l)[Math.floor(Math.random() * (v.length || l.length))]
+      const l = PLANTAS.filter((p) => p.col === id && !P.dormida(p.id)), v = l.filter((p) => p.flor && p.meses.flor.includes(m)), p = (v.length ? v : l)[Math.floor(Math.random() * (v.length || l.length))]
       elige(p.id)
       await avisa('parada', p)
       if (mio !== turno) return
@@ -273,7 +288,13 @@ export function mirador({ P, lienzo, nota, avisa, escucha = () => '' }) {
   })
 
   function cuadro(dt) {
-    if (anda) { P.pon(vuelta(P.mes + dt * 0.4), true); marcaMes() }
+    if (viaje && viaje.falta > 0) viaje.falta -= dt
+    else if (anda) {
+      const queda = viaje ? vuelta(viaje.a - P.mes) : 12, paso = Math.min(dt * (viaje?.paso ?? 0.4), queda)
+      P.pon(vuelta(P.mes + paso), true)
+      marcaMes()
+      if (viaje && queda - paso < 0.01) paraAnio()
+    }
     coloca(dt)
     if ((tic += dt) < 0.3) return
     tic = 0

@@ -192,15 +192,15 @@ void main(){vec2 p=gl_FragCoord.xy*k;float f=n(p*vec2(.22,.9))*.5+n(p*vec2(.8,.1
       const w = 2 * max(-lim[0], lim[1]), h = lim[3] - lim[2]
       let g = 1, gM = 1
       // Una planta joven no es un tronco pelón, es una planta chica con sus hojas. El árbol empieza con pocas ramas,
-      // y la palma abre primero la corona y después sube el tronco.
-      const deHojas = vivas.find((o) => o.userData.parte === 'follaje'), palma = !!(sp.roseta && sp.tronco && deHojas), tam0 = deHojas?.material.uniforms?.tam.value
+      // y la palma abre primero la corona y después sube el tronco. El maíz lleva hojas en todo el tallo: crece parejo.
+      const deHojas = vivas.find((o) => o.userData.parte === 'follaje'), pareja = anual(p.modelo), palma = !!(sp.roseta && sp.tronco && deHojas && !pareja), tam0 = deHojas?.material.uniforms?.tam.value
       let desde = 1
       const pie = [0, 0, 0]
       if (deHojas) {
         const V = deHojas.geometry.attributes.vida, P = deHojas.geometry.attributes.position, l = []
         for (let i = 0; i < V.count; i += 6) l.push(V.getX(i))
         l.sort((a, b) => a - b)
-        if (!palma) desde = limita(((l[floor(l.length * 0.36)] / 255) * 0.92 + 0.13) / 1.07, 0.4, 0.97)
+        if (!palma && !pareja) desde = limita(((l[floor(l.length * 0.36)] / 255) * 0.92 + 0.13) / 1.07, 0.4, 0.97)
         for (let i = 0; i < P.count; i++) { pie[0] += P.getX(i) / P.count; pie[1] += P.getY(i) / P.count; pie[2] += P.getZ(i) / P.count }
       }
       const ajusta = () => {
