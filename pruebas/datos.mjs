@@ -6,6 +6,7 @@ import { FUENTES } from '../src/fuentes.js'
 import { CLASES } from '../src/clases.js'
 import { CLAVE, JUEGAN } from '../src/clave.js'
 import { PARIENTES } from '../src/parientes.js'
+import { anual, crecido } from '../src/tiempo.js'
 const cols = new Set(COLECCIONES.map((c) => c.id)), hay = (f) => fs.existsSync('docs/' + f)
 assert.equal(new Set(PLANTAS.map((p) => p.id)).size, PLANTAS.length, 'ids repetidos')
 for (const p of PLANTAS) {
@@ -16,6 +17,8 @@ for (const p of PLANTAS) {
   for (const v of p.visita || p.visitas || []) assert(VISITAS[v], di('visita ' + v))
   const F = FUENTES[p.id]; assert(F?.[0] && /^https:\/\//.test(F[1]), di('sin fuente'))
   assert(hay(`plantas/${p.id}.webp`), di('falta su miniatura'))
+  // Una planta de temporada se seca poco a poco: no desaparece de golpe al pasar de diciembre a enero.
+  if (anual(p.modelo)) { const a = crecido(p.modelo, 11.999), b = crecido(p.modelo, 0.001); assert(Math.abs(a - b) < 0.02, di(`salta de ${a.toFixed(2)} a ${b.toFixed(2)} en año nuevo`)) }
 }
 // Las clases sólo mandan a lugares que existen.
 for (const c of CLASES) for (const x of c.pasos) for (const o of x.ir) {

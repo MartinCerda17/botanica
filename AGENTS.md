@@ -17,7 +17,7 @@ Un jardín con 58 plantas que cambia con los meses y se estudia por dentro. Lee 
 - Al agregar una especie o cambiar su follaje: `npm run lejanos -- id`, para que de lejos tenga el mismo color.
 - `src/plantas.js` son las fichas, `src/fuentes.js` sus fuentes y `src/vivo/{jardin,especies,antiguas}.js` la forma de cada especie, en números.
 - La temporada de una planta son cuatro valores: hoja, flor, otoño y fruto. Cada hoja decide completa si se ve; si sus esquinas decidieran por separado, se estiraría por todo el cielo. `pruebas/datos.mjs` lo vigila.
-- Doce plantas nacen y se secan cada año: sus fechas están en `CICLO`, en `src/tiempo.js`. El maíz crece de tamaño, con todas sus hojas (`crece`, en `src/parque.js`); las demás, por partes. Si eliges una que todavía es semilla, los meses avanzan hasta su flor (`nace`, en `src/mirador.js`).
+- Doce plantas nacen y se secan cada año: sus fechas están en `CICLO`, en `src/tiempo.js`. Las que se ven bien de lejos crecen de tamaño, con todas sus hojas; las demás, por partes (`crece` y `adulta`, en `src/parque.js`). Si eliges una que todavía es semilla, los meses avanzan hasta su flor (`nace`, en `src/mirador.js`).
 - `src/vivo/ritmo.js` decide la calidad según el equipo y la baja si no alcanza. Lo prueba `pruebas/ritmo.mjs`, sin navegador.
 - Lo que se abre encima del jardín se cuenta en `capas` y se cierra en `cierra`, en `src/main.js`. De ahí sale lo que hace «atrás».
 - Los meses son los habituales en el lugar que dice cada ficha. No los cambies sin una fuente.

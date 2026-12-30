@@ -31,6 +31,9 @@ try {
   const anio = {}; for (const m of [3, 4, 5, 7, 11]) anio[m] = await milpa(m)
   assert.deepEqual(anio[3], [0, 0, 0], 'en abril todavía es semilla: ' + anio[3])
   for (const [m, de, a] of [[4, 0.1, 0.35], [5, 0.5, 0.95], [7, 0.99, 1.01], [11, 0.95, 1.01]]) assert(anio[m][0] > de && anio[m][0] < a && anio[m][1] === 1 && anio[m][2] > 0, `maíz en el mes ${m + 1}: ${anio[m]}`)
+  // El cempasúchil se seca de tamaño a fin de diciembre: no desaparece de golpe en enero.
+  const seca = await di(async () => { const g = jardin.P.grupos.get('cempasuchil'), l = []; for (const t of [11.5, 11.7, 11.8, 11.9, 0.01]) { jardin.P.pon(t, true); await new Promise((r) => setTimeout(r, 120)); l.push(+(g.t[0] / g.adulta.t[0]).toFixed(2)) } return l })
+  assert(seca[0] > 0.99 && seca[4] === 0 && seca.every((x, i) => !i || (x < seca[i - 1] && seca[i - 1] - x < 0.45)), 'el cempasúchil se seca así: ' + seca)
   // Al elegir una planta que todavía es semilla, los meses avanzan hasta su flor y se ve crecer.
   await milpa(3); await haz('planta:maiz', 60)
   assert.match(await di(() => document.getElementById('aviso').textContent), /^En abril es semilla/)

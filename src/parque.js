@@ -65,7 +65,8 @@ export function parque({ R, foto, lienzo, nivel = 2, calma = false, avisa = () =
       if (p) E.temporada.value.set(...temporadaDe(p, mes))
       const g = B.siembra(E, l, alta ? { foto: sp.alto > 20 && nivel ? 1.25 : sp.alto > 7 ? 1 : 0.7 } : { lejos: false, alcance: id === 'hierba' ? q.alcance * 0.5 : q.alcance, celda: 12, ligera: !!(sp.mata && sp.florece) })
       Object.assign(g, { id, p, lista: l, anual: anual(id), hecha: E.temporada.value.toArray(), demora: Float32Array.from({ length: g.n }, (_, i) => hypot(g.x[i], g.z[i]) * 0.0125 + g.a[i] * 0.5) })
-      if (g.anual && sp.tronco) g.adulta = { t: g.t.slice(), c: g.c.slice(), s: g.s.slice() }
+      // De chica se ve con sus cartas de lejos, y una sola, de canto, no se ve: con menos de dos crece por partes.
+      if (g.anual && E.partes.every((q) => q.l !== 1 || q.follaje?.g.index.count > 12)) g.adulta = { t: g.t.slice(), c: g.c.slice(), s: g.s.slice() }
       if (!calma) crece(g, 0)
       grupos.set(id, g)
       if (sp.tronco && !sp.leno && sp.alto > 1.4) for (const p of l) { const c0 = (p.x >> 3) * 4096 + (p.z >> 3); for (const [i, j] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]]) { const c = c0 + i * 4096 + j; if (!troncos.has(c)) troncos.set(c, []); troncos.get(c).push({ x: p.x, z: p.z, r: (sp.tronco.radio || 0.2) * p.talla * 1.25, anual: g.anual && id }) } }
@@ -124,8 +125,8 @@ export function parque({ R, foto, lienzo, nivel = 2, calma = false, avisa = () =
       else if (cambio <= 0) cambio = 0.05
     }
   }
-  // Cuánto ha crecido una planta, de 0 a 1. Los árboles crecen rama por rama. El maíz lleva hojas en todo el tallo
-  // y crece de tamaño: de joven es una planta chica con hojas, no una vara pelona.
+  // Cuánto ha crecido una planta, de 0 a 1. Los árboles crecen rama por rama. Las de temporada que tienen `adulta`
+  // crecen de tamaño, con todas sus hojas: de jóvenes son plantas chicas, no varas pelonas, igual de cerca y de lejos.
   function crece(g, c, i) {
     if (i === undefined) { for (let j = 0; j < g.n; j++) crece(g, c, j); return }
     const a = g.adulta, k = a ? c * ss(c, 0, 0.2) : 1
