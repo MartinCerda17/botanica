@@ -1,0 +1,24 @@
+# Botánica: guía para agentes
+
+Un jardín con 58 plantas que cambia con los meses y se estudia por dentro. Lee primero el [estándar de desarrollo](https://github.com/MartinCerda17/MartinCerda17.github.io/blob/main/ESTANDAR.md). Si las salas están juntas en tu computadora, es `../MuseoDeMundos/ESTANDAR.md`.
+
+## Reglas que no cambian
+
+- Trabaja en esta carpeta. No hagas copias, versiones paralelas ni respaldos.
+- No hagas commit, no publiques y no gastes créditos sin permiso de quien mantiene el museo, cada vez.
+- Edita `src`, nunca `docs/index.html`. Después: `npm run build`, `npm test` y mirar capturas en computadora y celular.
+- Ocupa poco y gasta poco: genera con código antes que agregar archivos, carga lo pesado cuando se pida y no dibujes si nada cambia.
+- Cada dato lleva una fuente que se pueda abrir. Lo imaginado se aclara en pantalla.
+- Textos en español de México, de tú y con frases cortas.
+
+## Lo propio de esta sala
+
+- Aquí vive lo que comparten todas las salas: `src/vivo` (plantas y paisaje) y `src/comun` (música, voz y botón «atrás»). Después de cambiarlo: `npm run motor`, compilar las salas vecinas y correr sus pruebas.
+- Al agregar una especie o cambiar su follaje: `npm run lejanos -- id`, para que de lejos tenga el mismo color.
+- `src/plantas.js` son las fichas, `src/fuentes.js` sus fuentes y `src/vivo/{jardin,especies,antiguas}.js` la forma de cada especie, en números.
+- La temporada de una planta son cuatro valores: hoja, flor, otoño y fruto. Cada hoja decide completa si se ve; si sus esquinas decidieran por separado, se estiraría por todo el cielo. `pruebas/datos.mjs` lo vigila.
+- `src/vivo/ritmo.js` decide la calidad según el equipo y la baja si no alcanza. Lo prueba `pruebas/ritmo.mjs`, sin navegador.
+- Lo que se abre encima del jardín se cuenta en `capas` y se cierra en `cierra`, en `src/main.js`. De ahí sale lo que hace «atrás».
+- Los meses son los habituales en el lugar que dice cada ficha. No los cambies sin una fuente.
+- Topes: 2.5 MB la primera visita, 90 MB el sitio, 7 ms por cuadro desde arriba y nada de dibujo con una lámina en reposo.
+- En la consola, `jardin` da acceso al jardín, el estudio y el sonido.

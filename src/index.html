@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f7f2e4">
+<title>Botánica · Museo de Mundos</title>
+<meta name="description" content="Un jardín vivo en 3D con 58 plantas. Mueve los meses para verlas florecer, camina entre ellas y estúdialas por dentro: raíz, tronco, hoja, flor y fruto.">
+<meta property="og:title" content="Botánica · Un jardín vivo en 3D">
+<meta property="og:image" content="https://martincerda17.github.io/botanica/jardin.jpg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23f7f2e4'/%3E%3Cg fill='%23c23f63'%3E%3Cellipse cx='16' cy='8.6' rx='3.6' ry='5.6'/%3E%3Cellipse cx='16' cy='8.6' rx='3.6' ry='5.6' transform='rotate(72 16 16)'/%3E%3Cellipse cx='16' cy='8.6' rx='3.6' ry='5.6' transform='rotate(144 16 16)'/%3E%3Cellipse cx='16' cy='8.6' rx='3.6' ry='5.6' transform='rotate(216 16 16)'/%3E%3Cellipse cx='16' cy='8.6' rx='3.6' ry='5.6' transform='rotate(288 16 16)'/%3E%3C/g%3E%3Ccircle cx='16' cy='16' r='3.4' fill='%23e2a52b'/%3E%3C/svg%3E">
+<style>/*CSS*/</style>
+</head>
+<body class="enJardin">
+<canvas id="lienzo" aria-label="Jardín botánico en 3D visto desde arriba, con forma de flor. Los botones de la pantalla permiten recorrerlo sin usar el ratón."></canvas>
+<header id="cabeza"></header>
+<main id="jardin">
+  <section id="donde" aria-live="polite"></section>
+  <div id="rotulos" role="group" aria-label="Lo que se ve desde aquí"></div>
+  <div id="mando" role="group" aria-label="Cámara y luz del jardín"></div>
+  <aside id="ficha" aria-label="Ficha de la planta" hidden></aside>
+  <section id="muelle" aria-label="Calendario y plantas"></section>
+</main>
+<main id="estudio" hidden></main>
+<dialog id="pagina"></dialog>
+<div id="nombre" hidden></div>
+<div id="aviso" role="status"></div>
+<div id="entrada">
+  <svg viewBox="0 0 120 150" width="150" height="188" fill="none" stroke-linecap="round" aria-hidden="true">
+    <path class="tierra" d="M8 118c22-7 82-7 104 0"/>
+    <path class="raiz" pathLength="1" d="M60 120c1 9-2 15 0 26M60 128c-6 3-11 5-15 11M60 131c6 2 10 5 14 10"/>
+    <ellipse class="semilla" cx="60" cy="121" rx="7" ry="5"/>
+    <path class="tallo" pathLength="1" d="M60 119C60 92 55 74 60 40"/>
+    <path class="hoja h1" d="M59 88c-16-2-25-10-28-22 15 0 25 7 28 22Z"/>
+    <path class="hoja h2" d="M58 74c14-3 22-12 24-24-14 1-22 9-24 24Z"/>
+    <g class="petalos"><ellipse cx="60" cy="25" rx="7" ry="12"/><ellipse cx="60" cy="25" rx="7" ry="12" transform="rotate(72 60 38)"/><ellipse cx="60" cy="25" rx="7" ry="12" transform="rotate(144 60 38)"/><ellipse cx="60" cy="25" rx="7" ry="12" transform="rotate(216 60 38)"/><ellipse cx="60" cy="25" rx="7" ry="12" transform="rotate(288 60 38)"/><circle cx="60" cy="38" r="6"/></g>
+  </svg>
+  <strong>Botánica</strong><span id="entradaTexto" role="status">Preparando la tierra…</span>
+</div>
+<script>/*APP*/</script>
+</body>
+</html>

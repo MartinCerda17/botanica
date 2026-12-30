@@ -1,0 +1,295 @@
+import * as T from 'three'
+import { PLANTAS } from './plantas.js'
+import { LADO, LAGO, PETALOS, dentro, dibuja, siembra, zona } from './plano.js'
+import { anual, crecido, temporadaDe, vuelta } from './tiempo.js'
+import { ESPECIES } from './vivo/especies.js'
+import { ANTIGUAS } from './vivo/antiguas.js'
+import { JARDIN, calidad } from './vivo/jardin.js'
+import { especie, nitidez } from './vivo/planta.js'
+import { bosque } from './vivo/bosque.js'
+import { aire } from './vivo/materia.js'
+import { clima } from './vivo/luz.js'
+import { dia } from './vivo/dia.js'
+import { terreno } from './vivo/terreno.js'
+import { suelo } from './vivo/suelo.js'
+import { agua } from './vivo/agua.js'
+import { paseo } from './vivo/camara.js'
+import { ritmo } from './vivo/ritmo.js'
+const { min, max, hypot, exp, sin, abs, PI } = Math, limita = T.MathUtils.clamp, mezcla = T.MathUtils.lerp, ss = T.MathUtils.smoothstep
+export const forma = (id) => JARDIN[id] || ESPECIES[id] || ANTIGUAS[id]
+export const DE_MODELO = Object.fromEntries(PLANTAS.map((p) => [p.modelo, p]))
+// 0 celular, 1 equipo modesto, 2 computadora. px son los tamaños de las cartas de hojas de árboles y de matas.
+const CALIDAD = [
+  { px: 224, baja: 160, retrato: 80, sombra: 1024, lejana: 1024, hierba: 0.3, ralo: 1.5, suelo: 512, malla: 160, alcance: 62, aniso: 2, fino: 0.4, detalle: 0.62, plano: 1024 },
+  { px: 320, baja: 192, retrato: 112, sombra: 1536, lejana: 2048, hierba: 0.6, ralo: 1.2, suelo: 1024, malla: 224, alcance: 90, aniso: 4, fino: 0.5, detalle: 0.8, plano: 2048 },
+  { px: 384, baja: 256, retrato: 144, sombra: 2048, lejana: 2048, hierba: 1, ralo: 1, suelo: 1024, malla: 256, alcance: 125, aniso: 4, fino: 0.55, detalle: 1, plano: 2048 },
+]
+// Color de una planta vista de muy lejos: hojas más lo que tenga en flor.
+const lineal = (l) => { const c = l.map((x) => new T.Color(x)); return [0, 1, 2].map((i) => c.reduce((s, x) => s + x.toArray()[i], 0) / c.length) }
+const HOJA = { cempasuchil: '#4f7a35', girasol: '#5d8a3c', tulipan: '#7d9c6d', amapola: '#6f8d58', lavanda: '#8b9c7f', dalia: '#4c7436', lirio: '#5f8a3f', rosa: '#4a7038', nochebuena: '#3f6b33', maiz: '#6d9440', frijol: '#5b8a3a', calabaza: '#5a8437', chile: '#4d8036', jitomate: '#56803b', papa: '#527c3a', zanahoria: '#639343', fresa: '#4f8338', alcatraz: '#3f7336', paraiso: '#4f7d49', pina: '#7f9468', orquidea: '#5b8746' }
+const FLOR = { cempasuchil: '#f28a10', girasol: '#f7bd18', tulipan: '#f0955a', amapola: '#e8351f', lavanda: '#8a72cf', dalia: '#d63f86', lirio: '#f2a7bd', rosa: '#e05a78', nochebuena: '#d41f2c', alcatraz: '#f6f3e6', paraiso: '#f08a24' }
+const respira = () => new Promise((r) => setTimeout(r))
+export function parque({ R, foto, lienzo, nivel = 2, calma = false, avisa = () => {}, alTocar = () => {} }) {
+  const q = CALIDAD[nivel], S = new T.Scene(), D = dia(S, R, { sombra: q.sombra })
+  let G = null, A = null, B = null, t = 0, sel = null, marca = 0, anillo = null, velo = 1, veloM = 1, dorado = 0, hora = 10.4
+  // mes: el que se ve; meta: hacia dónde va; brota: ola de crecimiento con la que nace el jardín.
+  let mes = 3.45, meta = 3.45, brota = 0, creciendo = true, listo = false, cambio = 0, pendiente = 0
+  const grupos = new Map(), troncos = new Map(), plano = { L: null, camino: () => 0 }
+  const cam = paseo(lienzo, { altura: (x, z) => (G ? G.altura(x, z) : 0) }, { limite: 112, cerca: 3, lejos: 330, fov: 38, quieta: calma, alTocar, alMover: (x) => avisa('camara', x), estorbos: (x, z) => troncos.get((x >> 3) * 4096 + (z >> 3)) || [] })
+  const F = new T.Frustum(), som = new T.Vector3(), cen = new T.Vector3(), v3 = new T.Vector3(), frente = new T.Vector3()
+  cam.pon({ x: 0, z: 14, d: 236, alza: 0 })
+  // Se construye por pasos cortos para no congelar la página.
+  async function abre(progreso = () => {}) {
+    calidad.fino = q.fino
+    nitidez.lejos = nivel > 1 ? limita(devicePixelRatio || 1, 1, 1.5) : 1
+    const L = (plano.L = siembra(q.ralo)), dib = dibuja(L, q.plano), orden = Object.keys(L).filter((id) => forma(id)).sort((a, b) => forma(b).alto - forma(a).alto), altas = orden.filter((id) => forma(id).alto > 1.7)
+    plano.camino = dib.camino
+    let k = 0
+    const total = 7 + orden.length, da = async () => { progreso(++k / total); await respira() }
+    const suelos = []
+    for (const [n, o] of [['pasto', { seco: 0.03, col: ['#43602a', '#6a8b3c', '#93ad54'] }], ['hojarasca', {}], ['grava', { col: ['#8f8064', '#cdbd9c'], base: ['#6e604a', '#a08e70', '#bcab8a'] }], ['barro', { col: ['#2b1f16', '#4c382a', '#634d3a'], piedras: 160 }]]) { suelos.push(suelo(R, n, o, q.suelo)); await da() }
+    D.pon({ hora, azimut: -38, era: 1, agua: 0, dorado })
+    S.environmentIntensity = 2.1
+    G = terreno(R, { lado: LADO, semilla: 17, ondula: 7, menudo: 1.4, borde: 30, bulto: 0.1, vega: 5.5, hondo: 1.7, lagos: [{ x: 0, z: 0, r: LAGO / 0.62, n: 1 }], plano: [{ x: 0, z: 0, r: 122, y: 1.12 }], tintes: PETALOS.map((p) => ({ x: p.x, z: p.z, r: 26, c: p.tinte })), dibujo: dib.lienzo, sotobosque: 0.12, verdor: [0.05, 0.075, 0.025, 0], escala: [3.4, 4, 3, 4] }, { suelos, malla: q.malla, mapa: 512 })
+    S.add(G.malla)
+    A = agua(G, D)
+    S.add(A)
+    B = bosque(S, R, { px: q.retrato })
+    await da()
+    for (const id of orden) {
+      const sp = forma(id), alta = altas.includes(id), l = (q.hierba < 1 && (id === 'hierba' || id === 'helechito') ? L[id].filter((_, i) => (i * 0.618) % 1 < q.hierba) : L[id]).map((p) => ({ ...p, y: p.agua ? 0.03 : G.altura(p.x, p.z) - 0.04 }))
+      // En una cama las matas se traslapan: cada una lleva menos plantas y su versión con volumen sólo se usa muy de cerca.
+      const cama = l.length > 40 && sp.mata && id !== 'hierba' && id !== 'helechito' && id !== 'cola' && id !== 'nenufar'
+      const E = especie(R, cama ? { ...sp, mata: { ...sp.mata, n: max(2, Math.round(sp.mata.n * 0.55)) } } : sp, { px: alta ? q.px : q.baja, variantes: alta && l.length > 5 && nivel ? 2 : 1, detalle: q.detalle * (cama ? 0.85 : sp.mata && sp.florece ? 0.66 : sp.alto < 3.2 ? 0.8 : 1) }), p = DE_MODELO[id]
+      if (p) E.temporada.value.set(...temporadaDe(p, mes))
+      const g = B.siembra(E, l, alta ? { foto: sp.alto > 20 && nivel ? 1.25 : sp.alto > 7 ? 1 : 0.7 } : { lejos: false, alcance: id === 'hierba' ? q.alcance * 0.5 : q.alcance, celda: 12, ligera: !!(sp.mata && sp.florece) })
+      Object.assign(g, { id, p, lista: l, anual: anual(id), hecha: E.temporada.value.toArray(), demora: Float32Array.from({ length: g.n }, (_, i) => hypot(g.x[i], g.z[i]) * 0.0125 + g.a[i] * 0.5) })
+      if (!calma) g.crece.fill(0)
+      grupos.set(id, g)
+      if (sp.tronco && !sp.leno && sp.alto > 1.4) for (const p of l) { const c0 = (p.x >> 3) * 4096 + (p.z >> 3); for (const [i, j] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]]) { const c = c0 + i * 4096 + j; if (!troncos.has(c)) troncos.set(c, []); troncos.get(c).push({ x: p.x, z: p.z, r: (sp.tronco.radio || 0.2) * p.talla * 1.25 }) } }
+      await da()
+    }
+    B.limpia()
+    tine()
+    cam.pon({})
+    aire.ojo.value.copy(cam.C.position)
+    brota = calma ? 9 : 0
+    prepara(0.016)
+    sombra()
+    D.lejana = calma ? 1 : 0
+    await R.compileAsync(S, cam.C)
+    if (calma) termina()
+    progreso(1)
+    listo = true
+    veloM = 0
+    avisa('listo')
+  }
+  // ---------- El año ----------
+  // Pinta en el suelo el color que tienen a lo lejos las camas de flores.
+  function tine() {
+    const l = []
+    for (const g of grupos.values()) {
+      if (g.alcance > 1e6 || g.id === 'hierba' || g.id === 'arenisca' || g.id === 'roca') continue
+      const s = g.E.temporada.value, h = lineal(HOJA[g.id] ? [HOJA[g.id]] : forma(g.id).hoja?.col || ['#4a7034']).map((x) => x * 0.9), f = FLOR[g.id] && lineal([FLOR[g.id]]), k = f ? s.y * 0.86 : 0, c = g.anual ? crecido(g.id, mes) : 1
+      if (c < 0.12 || g.id === 'nenufar') continue
+      l.push({ lista: g.lista, radio: max(0.34, g.radio * 0.8) * (0.4 + 0.6 * c), col: h.map((x, i) => mezcla(x, f ? f[i] * 1.25 : x, k)), fuerza: 1.25 * c })
+    }
+    G.mata(l, q.alcance * 0.6, q.alcance * 0.97)
+  }
+  const claveG = (v) => [v.x, v.y, v.z, v.w]
+  function estacion(dt) {
+    const falta = ((meta - mes + 18) % 12) - 6
+    if (abs(falta) > 0.0005) {
+      const paso = falta * (1 - exp(-dt * 5)), tope = dt * 5.5
+      mes = vuelta(abs(falta) < 0.004 ? meta : mes + limita(paso, -tope, tope))
+      for (const g of grupos.values()) if (g.p) g.E.temporada.value.set(...temporadaDe(g.p, mes))
+      cambio = 0.35
+      pendiente = 1
+      avisa('mes', mes)
+    }
+    // Los retratos lejanos se renuevan de uno en uno, empezando por el que más cambió.
+    let peor = null, k = 0.035
+    for (const g of grupos.values()) {
+      if (!g.retratos) continue
+      const a = g.hecha, b = claveG(g.E.temporada.value), e = max(abs(a[0] - b[0]), abs(a[1] - b[1]) * 1.2, abs(a[2] - b[2]), abs(a[3] - b[3]) * 0.6)
+      if (e > k) ((k = e), (peor = g))
+    }
+    if (peor) { B.retrata(peor); peor.hecha = claveG(peor.E.temporada.value) }
+    if (cambio > 0) {
+      cambio -= dt
+      if (((pendiente += dt) > 1.18 || cambio <= 0) && !creciendo) { pendiente = 1; tine() }
+      if (cambio <= 0 && !peor && !creciendo) sombra()
+      else if (cambio <= 0) cambio = 0.05
+    }
+  }
+  function crecen(dt) {
+    if (creciendo) {
+      brota += dt
+      let falta = false
+      for (const g of grupos.values()) {
+        const c = g.anual ? crecido(g.id, mes) : 1, dura = g.E.sp.alto > 4 ? 2.3 : 1.5
+        for (let i = 0; i < g.n; i++) { const u = limita((brota - g.demora[i]) / dura, 0, 1); if (u < 1) falta = true; g.crece[i] = c * (1 - (1 - u) ** 3) }
+      }
+      if (!falta) termina()
+    } else for (const g of grupos.values()) if (g.anual) { const c = crecido(g.id, mes); if (g.ultimo !== c) { g.crece.fill(c); g.ultimo = c } }
+  }
+  function termina() {
+    creciendo = false
+    for (const g of grupos.values()) g.crece.fill(g.anual ? crecido(g.id, mes) : 1)
+    sombra()
+    avisa('crecido')
+  }
+  let sombraA = calma ? 1 : 0
+  function sombra() {
+    D.sombraLejana(LADO / 2, () => B.todas(), q.lejana)
+    B.vuelve()
+    som.set(-D.dir.x / D.dir.y, 0, -D.dir.z / D.dir.y)
+  }
+  // ---------- Cada cuadro ----------
+  function prepara(dt) {
+    const C = cam.C, pie = cam.modo === 'pie', a = cam.actual
+    C.updateMatrixWorld()
+    frente.set(0, 0, -1).applyQuaternion(C.quaternion)
+    aire.ojo.value.copy(C.position)
+    // Sin nada que despejar, las copas apartadas vuelven poco a poco.
+    let foco = { x: a.x, y: 0, z: a.z, r: 0, dt }
+    if (sel && a.d < 95) foco = { x: sel.x, y: sel.y + sel.alto * 0.55, z: sel.z, r: min(3.4, sel.radio * 0.6), dt, g: sel.g, i: sel.i, alto: 2.6 }
+    else if (!pie && a.d < 62) foco = { x: a.x, y: max(0, G.altura(a.x, a.z)) + 1.2, z: a.z, r: limita(a.d * 0.15, 1.6, 7), dt, alto: 4.2 }
+    som.set(-D.dir.x / D.dir.y, 0, -D.dir.z / D.dir.y)
+    B.reparte(C, som, foco)
+    if (pie) { v3.set(0, 0, -1).applyQuaternion(C.quaternion); cen.set(C.position.x + v3.x * 20, 0, C.position.z + v3.z * 20); D.sigue(cen, 32) } else { cen.set(a.x, 0, a.z); D.sigue(cen, limita(a.d * 0.82, 9, creciendo ? 170 : 72)) }
+  }
+  // Si el equipo no alcanza, baja la resolución antes que la fluidez, y al final aligera el bosque.
+  const rit = ritmo(min(devicePixelRatio || 1, [1.25, 1.35, 1.5][nivel]), (r) => { aire.lupa.value = r.ligero ? 1.6 : 1; mide() })
+  function mide() {
+    const w = lienzo.clientWidth, h = lienzo.clientHeight
+    if (!w || !h) return
+    R.setPixelRatio(rit.pr)
+    R.setSize(w, h, false)
+    cam.mide(w, h)
+    // En vertical la flor completa sólo cabe desde más alto.
+    cam.lejos = w < h ? min(620, 330 / (w / h) ** 0.72) : 330
+  }
+  function anima(dt) {
+    if (!listo) return false
+    // En reposo se dibuja a la mitad a propósito: eso no cuenta como lentitud.
+    if (velo < 0.5 && cam.ocio < 60) rit.cuadro(dt)
+    const h = min(dt, 0.05), a = cam.actual
+    t += h
+    aire.tiempo.value = t
+    velo += (veloM - velo) * (1 - exp(-dt * (veloM ? 7 : 2)))
+    if (abs(velo - veloM) < 0.004) velo = veloM
+    clima.copaP.value.z = 0
+    clima.humedad.value = 0
+    estacion(h)
+    // Las plantas brotan en el mismo tiempo aunque el equipo dibuje pocos cuadros.
+    crecen(min(dt, 0.2))
+    if (!creciendo && sombraA < 1) D.lejana = sombraA = min(1, sombraA + h * 0.7)
+    cam.actualiza(h)
+    prepara(h)
+    const lj = cam.modo === 'pie' ? 0 : a.d
+    S.fog.near = 95 + lj * 0.95
+    S.fog.far = 430 + lj * 1.7
+    const m = G.uniforms.marca.value
+    marca += ((sel ? 1 : 0) - marca) * (1 - exp(-dt * 3))
+    const r0 = sel ? max(sel.alto, sel.radio) : 1
+    if (sel) { const r = max(0.5, min(sel.radio * 0.7, 5)); m.x = sel.x; m.y = sel.z; m.z = anillo !== sel ? r : mezcla(m.z, r, 0.1); anillo = sel }
+    m.w = marca * (0.42 + 0.06 * sin(t * 1.1)) * (cam.modo === 'pie' ? 0 : ss(a.d, r0 * 1.9, r0 * 1.9 + 24))
+    const u = foto.u, n = clima.noche.value, cerca = cam.modo === 'pie' ? 0 : 1 - ss(a.d, 9, 36)
+    u.foco.value = sel ? hypot(cam.C.position.x - sel.x, cam.C.position.y - sel.y - sel.alto * 0.5, cam.C.position.z - sel.z) : a.d
+    u.velo.value = velo
+    u.veloC.value.set('#f4eee0')
+    u.t.value = t % 7
+    u.onda.value.w = 0
+    u.expo.value = mezcla(1.24, 2.35, n) + dorado * 0.22
+    u.sat.value = 1.06
+    u.frio.value = n * 0.5
+    u.noche.value = n
+    foto.mAO.uniforms.radio.value = 0.8
+    foto.pinta(S, cam.C, { abre: sel && nivel && !rit.ligero ? cerca * 0.3 : 0, oclusion: !rit.ligero && (nivel || a.d < 60) ? 1 : 0 })
+    return true
+  }
+  // ---------- Tocar y elegir ----------
+  function toca(x, y) {
+    if (!listo) return null
+    const ry = cam.rayo(x, y)
+    let piso = null, s = ry.direction.y < 0 ? max(0, (34 - ry.origin.y) / ry.direction.y) : 0
+    for (let k = 0; k < 420 && s < 700; k++) { v3.copy(ry.origin).addScaledVector(ry.direction, s); const e = v3.y - max(-0.05, G.altura(v3.x, v3.z)); if (e < 0.03) { piso = v3.clone(); break } s += max(0.05, e * 0.55) }
+    const b = B.toca(ry, piso, { chicas: cam.actual.d < 95 || cam.modo === 'pie', vale: (g) => !!g.p })
+    if (b) return { tipo: 'planta', ...b, id: b.g.p.id }
+    return piso ? { tipo: 'suelo', x: piso.x, z: piso.z, zona: zona(piso.x, piso.z) } : null
+  }
+  // En una pantalla angosta cabe menos a lo ancho: la cámara se aleja para que se vea completa.
+  const holga = () => { const k = cam.C.aspect; return k < 1 ? 1 + (1 - k) * 0.55 : 1 }
+  function elige(o, { vuela = true } = {}) {
+    sel = o
+    if (!o) return cam.suelta()
+    if (!vuela) return
+    const d = max(1.15, o.alto * (1.72 + 0.34 * ss(o.alto, 4, 14)) + o.radio * 0.5 + 0.35) * holga()
+    cam.vuela({ x: o.x, z: o.z, d, alza: o.alto * 0.5, inc: o.alto > 5 ? -0.13 : 0.1, cerca: limita(o.alto * 0.8, 0.55, 4.5), az: mira(o, d) }, 2.4)
+  }
+  // Se busca un ángulo sin troncos gruesos ni copas en medio, cerca del que ya se tenía.
+  function mira(o, d) {
+    const a0 = cam.actual.az
+    let mej = a0, k = 1e9
+    for (let i = 0; i < 12; i++) {
+      const az = a0 + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * 0.42
+      let pena = Math.ceil(i / 2) * 0.35
+      for (const g of grupos.values()) {
+        if (g.E.sp.alto < 1.5) continue
+        for (let j = 0; j < g.n; j++) {
+          if (g === o.g && j === o.i) continue
+          const dx = g.x[j] - o.x, dz = g.z[j] - o.z, u = dx * sin(az) + dz * Math.cos(az)
+          if (u < 0.4 || u > d) continue
+          const l = abs(dx * Math.cos(az) - dz * sin(az)), r = g.radio * g.t[j] * 0.55
+          if (l < r + 0.4) pena += 1
+        }
+      }
+      if (pena < k) ((k = pena), (mej = az))
+    }
+    return mej
+  }
+  // Un ejemplar: el mejor plantado de su colección o, si se pide otro, uno al azar lejos del que se ve.
+  function ejemplar(id, lejosDe) {
+    const p = PLANTAS.find((x) => x.id === id), g = p && grupos.get(p.modelo)
+    if (!g) return null
+    const a = cam.actual, z = PETALOS.find((x) => x.id === p.col)
+    let m = -1, k = 1e9
+    for (let i = 0; i < g.n; i++) {
+      const x = g.x[i], y = g.z[i]
+      if (hypot(x, y) > 112) continue
+      if (lejosDe && hypot(x - lejosDe.x, y - lejosDe.z) < min(1.5, g.radio)) continue
+      const d = lejosDe ? Math.random() * 10 : hypot(x - a.x, y - a.z) * 0.02 + abs(g.t[i] - 1) * 6 + (z && dentro(z, x, y) > 1.05 ? 9 : 0)
+      if (d < k) ((k = d), (m = i))
+    }
+    return m < 0 ? null : { tipo: 'planta', id, g, i: m, x: g.x[m], y: g.y[m], z: g.z[m], talla: g.t[m], alto: g.alto * g.t[m], radio: g.radio * g.t[m] }
+  }
+  // El ejemplar de una especie más cercano a un punto, para poner su letrero.
+  function cercano(id, x, z, r) {
+    const g = grupos.get(PLANTAS.find((p) => p.id === id)?.modelo)
+    if (!g) return null
+    let m = -1, k = r * r
+    for (let i = 0; i < g.n; i++) { const a = g.x[i] - x, b = g.z[i] - z, d = a * a + b * b; if (d < k && g.crece[i] > 0.15) ((k = d), (m = i)) }
+    return m < 0 ? null : { x: g.x[m], y: g.y[m], z: g.z[m], alto: g.alto * g.t[m] * g.crece[m] }
+  }
+  // Una hierba que ya se secó o todavía es semilla.
+  const dormida = (id) => { const m = PLANTAS.find((p) => p.id === id).modelo; return anual(m) && crecido(m, mes) < 0.15 }
+  function pantalla(x, y, z) { v3.set(x, y, z).project(cam.C); return { x: ((v3.x + 1) / 2) * lienzo.clientWidth, y: ((1 - v3.y) / 2) * lienzo.clientHeight, ve: v3.z < 1 && abs(v3.x) < 1.02 && abs(v3.y) < 1.02 } }
+  return {
+    S, cam, D, abre, anima, mide, toca, elige, ejemplar, cercano, dormida, frente, pantalla, nivel, grupos, plano, PI,
+    get sel() { return sel },
+    get listo() { return listo },
+    get creciendo() { return creciendo },
+    get mes() { return mes },
+    // Mover el mes: directo si se arrastra, con recorrido si se salta de un mes a otro.
+    pon(m, ya) { meta = vuelta(m); if (ya || calma) { mes = vuelta(meta - 0.002) } },
+    termina() { if (creciendo) termina() },
+    altura: (x, z) => G.altura(x, z),
+    async hora(h, d = 0) { hora = h; dorado = d; if (!listo) return; veloM = 0.9; await new Promise((r) => setTimeout(r, calma ? 0 : 420)); D.pon({ hora: h, dorado: d }); sombra(); veloM = 0 },
+    // Velo de color papel para entrar y salir: «velo» llega poco a poco, «tapa» de inmediato.
+    set velo(x) { veloM = x },
+    set tapa(x) { velo = veloM = x },
+    get ritmo() { return { pr: rit.pr, ligero: rit.ligero, visibles: B?.visibles } },
+    F,
+  }
+}

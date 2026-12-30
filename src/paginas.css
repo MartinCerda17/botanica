@@ -1,0 +1,133 @@
+/* ---------- Páginas de papel: Herbario, Laboratorio, Clase y Guía ---------- */
+#pagina { position: fixed; inset: 0; z-index: 4; width: 100%; height: 100%; max-width: none; max-height: none; border: 0; padding: calc(var(--cabeza) + clamp(14px, 3dvh, 34px)) var(--margen) 70px; background: var(--papel); color: var(--tinta); overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #1c392b40 transparent; scroll-padding-top: calc(var(--cabeza) + 90px) }
+.enPagina #cabeza { background: linear-gradient(var(--papel) 78%, #f7f2e400) } .enPagina:has(.herbario) #cabeza { background: var(--papel) } .enPagina #cabeza > * { box-shadow: none }
+.enPagina #aviso { bottom: 26px }
+.hojaP { max-width: 1240px; margin: 0 auto }
+#pagina h1 { font-size: clamp(44px, 6.4vw, 88px); outline: none }
+#pagina h2 { font-size: clamp(25px, 2.5vw, 34px) }
+.titulo { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px 60px; flex-wrap: wrap; margin-bottom: 26px }
+.titulo > div:first-child { flex: 1 1 480px } .titulo p { font-size: 17.5px; line-height: 1.5; max-width: 60ch; margin-top: 12px }
+
+/* Herbario */
+.conoces { flex: 0 0 210px; font-weight: 600; font-size: 14px; color: var(--tenue) }
+.conoces b { font: 480 46px/1 var(--f); letter-spacing: -.04em; color: var(--rosa); margin-right: 8px }
+.conoces i { display: block; height: 7px; border-radius: 4px; margin-top: 8px; background: linear-gradient(90deg, var(--rosa) calc(var(--v) * 100%), #1c392b1f 0) }
+.barraH { position: sticky; z-index: 3; top: calc(-1 * clamp(14px, 3dvh, 34px)); display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: 10px 0; margin-bottom: 12px; background: var(--papel); border-bottom: 1px solid var(--linea) }
+.busca { flex: 1 1 210px; max-width: 330px; display: flex; align-items: center; gap: 9px; height: 44px; padding: 0 15px; border-radius: 23px; background: var(--hoja); border: 1px solid #1c392b33; color: var(--tenue) }
+.busca:focus-within { outline: 3px solid var(--oro); outline-offset: 1px }
+.busca input { flex: 1; min-width: 0; border: 0; background: none; outline: none; color: var(--tinta); font-size: 16px } .busca input::placeholder { color: var(--tenue); opacity: 1 }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-right: auto }
+.chip { min-height: 38px; padding: 0 14px; border-radius: 20px; font-weight: 630; font-size: 14px; background: #1c392b10 } .chip:hover { background: #1c392b1f } .chip[aria-pressed='true'] { background: var(--tinta); color: var(--papel) }
+.barraH .solapas button { height: 34px }
+.grupoH { margin: 34px 0 46px }
+.grupoH > header, .rama > header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 18px; margin-bottom: 6px }
+.grupoH > header p, .rama > header p { color: var(--tenue); max-width: 66ch }
+.grupoH h2::before { content: ''; display: inline-block; width: .42em; height: .42em; border-radius: 50%; background: var(--c); margin-right: .38em; vertical-align: .14em }
+@media (min-width: 1001px) { .grupoH { display: grid; grid-template-columns: 236px minmax(0, 1fr); gap: 0 30px } .grupoH > header { display: block; position: sticky; top: 60px; align-self: start; padding-top: 26px } .grupoH > header p { margin-top: 7px } .grupoH > .serie:only-child { grid-column: 1 / -1 } }
+.serie { display: grid; grid-template-columns: repeat(auto-fill, minmax(164px, 1fr)); gap: 20px 10px }
+.pliego { position: relative; display: grid; justify-items: center; align-content: start; padding: 8px 6px 12px; border-radius: 22px; text-align: center; content-visibility: auto; contain-intrinsic-size: 164px 232px }
+.mancha { position: absolute; left: 9%; right: 9%; top: 22px; height: 118px; border-radius: 58% 42% 53% 47% / 46% 58% 42% 54%; background: radial-gradient(60% 70% at 34% 36%, color-mix(in srgb, var(--c) 8%, var(--papel)), color-mix(in srgb, var(--c) 27%, var(--papel)) 96%) }
+.pliego:nth-child(3n + 2) .mancha { rotate: 168deg } .pliego:nth-child(4n + 3) .mancha { scale: -1 1; rotate: 12deg } .pliego:nth-child(5n) .mancha { rotate: -14deg }
+.pliego img { position: relative; width: 100%; height: 150px; object-fit: contain }
+.pliego b { font: 530 19px/1.15 var(--f); letter-spacing: -.015em; margin-top: 9px } .pliego em { font-size: 13.5px; line-height: 1.3; color: var(--tenue); margin-top: 2px }
+.florece { position: absolute; left: 10px; top: 8px; padding: 2px 9px; border-radius: 12px; background: var(--rosa); color: #fff; font-weight: 650; font-size: 12px; line-height: 1.5 }
+.pliego .ya { position: absolute; right: 12px; top: 8px; width: 24px; height: 24px; border-radius: 50%; display: grid; place-content: center; background: var(--musgo); color: #fff }
+.nada { padding: 60px 0; font: 480 24px/1.3 var(--f); color: var(--tenue) }
+/* Árbol de parentesco: de cada invento salen las ramas que lo heredaron */
+.parentesco { --l: 2.5px solid #7d6a48; padding-top: 14px }
+.nudo { position: relative; margin-left: 9px; padding: 0 0 4px clamp(18px, 3vw, 44px); border-left: var(--l) }
+.nudo .nudo, .rama { margin-top: 22px } .nudo .nudo:last-child { margin-bottom: 0 }
+.invento { position: relative; font-size: 15px; line-height: 1.45; max-width: 74ch; padding-top: 2px }
+.invento::before { content: ''; position: absolute; left: calc(-1 * clamp(18px, 3vw, 44px) - 10px); top: 3px; width: 18px; height: 18px; border-radius: 50%; background: var(--oro); border: 3px solid var(--papel); box-shadow: 0 0 0 2px #7d6a48 }
+.invento b { font: 540 20px/1.2 var(--f); letter-spacing: -.02em; margin-right: 6px }
+.rama { position: relative; padding-bottom: 14px } .rama::before { content: ''; position: absolute; left: calc(-1 * clamp(18px, 3vw, 44px)); top: 18px; width: clamp(10px, 2.2vw, 32px); border-top: var(--l) }
+.rama h2 { font-size: 27px !important }
+
+/* Laboratorio: cada experimento se anuncia con su propio dibujo */
+.tablero { display: grid; grid-template-columns: repeat(6, 1fr); gap: 26px 20px }
+.experimento { grid-column: span 2; display: grid; grid-template-rows: auto 1fr; text-align: left; border-radius: 28px; color: var(--tinta) } .e-flor, .e-azucar { grid-column: span 3 }
+.muestra { position: relative; display: grid; grid-template: 100% / 100%; place-items: center; height: clamp(190px, 21vw, 270px); border-radius: 26px; overflow: hidden; background: #efe3cc }
+.e-flor .muestra, .e-azucar .muestra { height: clamp(210px, 26vw, 340px) }
+.muestra img { max-width: 92%; max-height: 92%; object-fit: contain }
+.m1 { background: radial-gradient(90% 110% at 30% 20%, #f8dfe0, #e9b9c4) } .m1 img { height: 88% }
+.m2 { background: linear-gradient(#cfe7f0, #e9f3e0) } .m2 canvas { width: 100%; height: 100%; object-fit: cover }
+.m3 { background: radial-gradient(80% 90% at 60% 40%, #f9e6ac, #eebf55) } .m3 canvas { width: auto; height: 118% }
+.m4 { background: linear-gradient(150deg, #dfeacb, #b8cf98) } .m4 img { position: absolute; width: 46%; } .m4 img:nth-child(1) { left: 2%; top: 8%; rotate: -18deg } .m4 img:nth-child(2) { left: 28%; bottom: -4%; width: 42%; rotate: 8deg } .m4 img:nth-child(3) { right: 0; top: 3%; rotate: 20deg }
+.m5 { background: linear-gradient(150deg, #f8ddc0, #eda87c) } .m5 img { position: absolute; width: 42% } .m5 img:nth-child(1) { left: 6%; top: 10% } .m5 img:nth-child(2) { left: 32%; bottom: -8%; width: 38%; rotate: 14deg } .m5 img:nth-child(3) { right: 4%; top: 12% }
+.pieLab { display: block; padding: 15px 6px 0 } .pieLab b { display: block; font: 500 clamp(24px, 2.1vw, 30px)/1.1 var(--f); letter-spacing: -.025em } .pieLab em { display: block; font-style: normal; font-size: 15.5px; line-height: 1.45; color: var(--tenue); margin-top: 6px; max-width: 52ch }
+#pagina > .hojaP > .tope { margin-bottom: 8px; justify-content: flex-start } #pagina .tope .liso { margin-left: -12px }
+#pagina .tope + h1 { font-size: clamp(38px, 5vw, 66px); margin-bottom: 20px }
+.banco { display: grid; grid-template-columns: minmax(0, 1.72fr) minmax(290px, 1fr); gap: 20px clamp(22px, 3.4vw, 50px); align-items: start }
+.escena { margin: 0 } .escena canvas { display: block; width: 100%; aspect-ratio: 1000 / 640; border-radius: 24px }
+.azucar .escena canvas { background: linear-gradient(color-mix(in oklab, #bfe0ee var(--luz, 80%), #26375a), color-mix(in oklab, #eef4e2 var(--luz, 80%), #3c4d66)) }
+.angulo { grid-template-columns: minmax(0, 1.15fr) minmax(290px, 1fr) } .redonda canvas { aspect-ratio: 1; border-radius: 0; max-width: min(100%, 72dvh); margin: 0 auto }
+.leyendaF { display: flex; flex-wrap: wrap; gap: 6px 20px; padding: 12px 4px 0; font-weight: 620; font-size: 14px } .leyendaF span { display: flex; align-items: center; gap: 7px } .leyendaF i { width: 13px; height: 13px; border-radius: 50%; background: var(--c); box-shadow: inset 0 0 0 1px #1c392b40 }
+.tablero2 > p:first-child { margin-bottom: 14px } .tablero2 .perilla { max-width: none }
+.veredicto { min-height: 124px } .veredicto h2 { margin-bottom: 6px } .angulo .veredicto { min-height: 108px; margin-top: 18px }
+.medidor { display: grid; gap: 6px; font-weight: 640; font-size: 14px; margin: 14px 0 }
+.medidor > span { display: flex; justify-content: space-between } .medidor output { color: var(--rosa) }
+.medidor > i { height: 12px; border-radius: 6px; background: linear-gradient(90deg, var(--musgo) calc(var(--v, 0) * 100%), #1c392b1c 0) } .frasco > i { background: linear-gradient(90deg, var(--oro) calc(var(--v, 0) * 100%), #1c392b1c 0) }
+.fino { display: flex; align-items: center; justify-content: space-between; margin: 0 -4px 4px } .fino .redondo { background: #1c392b10; width: 44px; height: 44px }
+.notasP { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 10px 40px; margin-top: 34px; padding-top: 20px; border-top: 1px solid var(--linea) }
+.hilera, .iguales { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 8px; margin-top: 22px }
+.ejemplar { display: grid; justify-items: center; align-content: end; gap: 3px; padding: 8px 4px; border-radius: 18px; font-weight: 620; font-size: 14px; line-height: 1.2; text-align: center } .ejemplar img { width: 96px; height: 96px; object-fit: contain } button.ejemplar:hover { background: #1c392b0f } .ejemplar small { color: var(--tenue); font-weight: 550 } .quieto small { display: flex; align-items: center; gap: 4px; color: var(--musgo) } .quieto.fallo small { color: var(--rosa) }
+.entradaJ { font-size: 17px; max-width: 64ch; margin: -8px 0 22px }
+.mesa { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 24px clamp(22px, 4vw, 60px); align-items: start }
+.lupa { margin: 0; display: grid; justify-items: center; gap: 10px; padding: 6% 6% 18px; border-radius: 30px; background: radial-gradient(80% 80% at 40% 34%, #fffdf5, #e4ead0) } .lupa img { width: min(100%, 48dvh); height: auto; aspect-ratio: 1; object-fit: contain; rotate: -24deg } .lupa.ya img { rotate: 0deg } .lupa figcaption { font: 500 21px/1.2 var(--f); letter-spacing: -.015em }
+.comida { background: radial-gradient(80% 80% at 40% 34%, #fffdf5, #f7ddbf) } .comida img { rotate: 0deg }
+.lado h2 { margin-bottom: 16px } .cuadro2 { min-height: 250px } .cuadro2 .iguales { margin-top: 12px }
+.rasgos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px }
+.rasgo, .parte { display: flex; align-items: center; gap: 14px; min-height: 74px; padding: 10px 16px; border-radius: 20px; background: var(--hoja); border: 1px solid #1c392b30; font-weight: 620; font-size: 15px; line-height: 1.25; text-align: left } .rasgo svg { color: var(--musgo) } .rasgo:hover, .parte:hover:enabled { background: #e8efd8 }
+.pista { padding: 10px 15px; border-radius: 14px; background: #fbeecb; margin: -4px 0 14px }
+.sospechosas { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--linea) } .sospechosas i { width: 38px; height: 38px; background: url(hojas/todas.webp) calc(var(--x) * -38px) calc(var(--y) * -38px) / 380px auto } .sospechosas .fuera { opacity: .13; filter: grayscale(1) }
+.resuelto h2 { font-size: clamp(34px, 3.6vw, 52px) !important; margin: 6px 0 4px } .resuelto > p { margin-bottom: 10px } .resuelto .cejilla svg, .respuesta b svg { color: var(--musgo) }
+.partes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px } .parte { flex-direction: column; justify-content: center; gap: 6px; min-height: 92px; text-align: center } .parte:disabled { cursor: default; color: var(--tenue) }
+.parte.bien { background: var(--musgo); color: #fff; border-color: transparent } .parte.mal { background: #f6d9dc; border-color: var(--rosa); color: #8f2342 }
+.respuesta { margin-top: 18px; font-size: 16.5px } .respuesta b svg { vertical-align: -3px; margin-right: 5px }
+.final .iguales { max-width: 860px } .final h2 { font-size: clamp(44px, 5vw, 70px) !important }
+
+/* Clase */
+.lecciones { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 430px), 1fr)); gap: 16px clamp(18px, 3vw, 44px) }
+.leccion { display: grid; grid-template-columns: 138px 1fr; align-items: center; gap: 20px; text-align: left; border-radius: 28px } .leccion .muestra { height: 126px; background: radial-gradient(80% 90% at 34% 30%, #edf1d9, #cfdcae) } .leccion:nth-child(3n + 2) .muestra { background: radial-gradient(80% 90% at 34% 30%, #fbead0, #efcf97) } .leccion:nth-child(3n) .muestra { background: radial-gradient(80% 90% at 34% 30%, #f8e3e0, #ecc0c3) }
+.leccion b { display: block; font: 520 23px/1.12 var(--f); letter-spacing: -.02em } .leccion em { display: block; font-style: normal; font-size: 15px; line-height: 1.4; margin: 4px 0 } .leccion small { font-size: 13px; color: var(--tenue); font-weight: 600 }
+.consejo { display: flex; gap: 12px; max-width: 760px; margin-top: 38px; padding: 16px 20px; border-radius: 18px; background: #fbeecb } .consejo svg { color: #9a6508; margin-top: 2px }
+.fichaC { display: grid; grid-template-columns: 1.2fr 1fr; gap: 24px 50px; align-items: center; margin-top: 4px } .fichaC .bajada { font: 460 24px/1.25 var(--f); letter-spacing: -.015em; margin: 14px 0 12px } .fichaC .grande { height: clamp(190px, 27vw, 330px); background: radial-gradient(80% 90% at 34% 30%, #edf1d9, #c9d9a6) }
+.sub { margin: 36px 0 8px }
+.pasos { list-style: none; padding: 0; counter-reset: p; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 0 44px }
+.pasos li { counter-increment: p; border-top: 1px solid var(--linea) } .pasos button { position: relative; display: block; width: 100%; height: 100%; padding: 15px 8px 17px 52px; text-align: left; border-radius: 12px } .pasos button:hover { background: #1c392b0a }
+.pasos button::before { content: counter(p); position: absolute; left: 8px; top: 10px; font: 480 36px/1 var(--f); color: var(--rosa) } .pasos b { display: block; font: 540 19px/1.2 var(--f); letter-spacing: -.015em } .pasos span { display: block; font-size: 15px; line-height: 1.4; color: var(--tenue); margin-top: 3px }
+.encargo { margin-top: 34px; padding: 22px 26px; border-radius: 24px; background: #e4ecd2; max-width: 800px } .encargo h2 { display: flex; gap: 11px; align-items: center; margin-bottom: 8px } .encargo svg { color: var(--musgo) }
+/* Barra de la lección */
+#paso { position: fixed; z-index: 6; left: var(--margen); right: var(--margen); bottom: calc(12px + env(safe-area-inset-bottom)); display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) auto; gap: 6px 30px; align-items: center; padding: 24px 22px 16px 26px; border-radius: 26px; background: var(--hoja); border: 1px solid #1c392b1f; box-shadow: 0 10px 40px #0f251a33 }
+#paso h2 { font-size: clamp(24px, 2.2vw, 32px); outline: none; margin-bottom: 4px } #paso p { font-size: 16.5px; line-height: 1.42; max-width: 62ch }
+.avance { position: absolute; left: 26px; right: 74px; top: 11px; display: flex; gap: 5px } .avance i { flex: 1; height: 4px; border-radius: 2px; background: #1c392b22 } .avance .si { background: var(--rosa) }
+#paso > .redondo { position: absolute; right: 10px; top: 5px; width: 36px; height: 36px }
+.platica { padding: 11px 16px; border-radius: 18px; background: #fbeecb } .platica summary { cursor: pointer; list-style: none; display: flex; gap: 10px; font-weight: 640 } .platica summary::-webkit-details-marker { display: none } .platica summary svg { color: #9a6508; margin-top: 3px } .platica p { margin: 6px 0 0 28px }
+.mueve { display: flex; align-items: center; gap: 6px; padding-top: 14px } .mueve .redondo { width: 46px; height: 46px; background: #1c392b10 } .mueve .accion { min-height: 50px; white-space: nowrap }
+.enClase { --muelle: calc(var(--paso, 150px) + 22px) } .enClase #muelle, .enClase #donde, .enClase #rotulos { display: none } .enClase #lamina { bottom: calc(var(--paso, 150px) + 22px) } .enClase #regla { bottom: calc(var(--paso, 150px) + 30px) } .enPagina #paso { display: none }
+
+/* Guía */
+.columnas { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 430px), 1fr)); gap: 10px 60px } .guia section { margin: 22px 0 } .guia section h2 { margin-bottom: 10px } .guia ul { padding-left: 20px } .guia li { margin: 6px 0; max-width: 68ch } .guia li::marker { color: var(--rosa) } .guia section > p { max-width: 90ch; margin-bottom: 8px }
+.teclas { display: grid; grid-template-columns: auto 1fr; gap: 10px 20px; align-items: center } .teclas dd { margin: 0 } kbd { display: inline-grid; place-content: center; min-width: 30px; height: 30px; padding: 0 8px; border-radius: 8px; background: var(--hoja); border: 1px solid #1c392b40; border-bottom-width: 3px; font: 650 13px/1 var(--s) }
+.fuentes { columns: 340px; column-gap: 50px; font-size: 14.5px } .fuentes li { break-inside: avoid } .vecinas { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px }
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .pliego img, .experimento .muestra > *, .leccion img { transition: translate .5s var(--suave), scale .5s var(--suave) } .pliego:hover img { translate: 0 -7px; scale: 1.05 } .experimento:hover .muestra > * , .leccion:hover img { scale: 1.045 }
+  .mancha { transition: scale .5s var(--suave) } .lupa img { transition: rotate .7s var(--suave) } .sospechosas i { transition: opacity .4s }
+}
+@media (prefers-reduced-motion: no-preference) { .hojaP { transition: opacity .4s ease-out, translate .5s var(--suave); @starting-style { opacity: 0; translate: 0 14px } } #paso .dicho > * { transition: opacity .45s ease-out, translate .5s var(--suave); @starting-style { opacity: 0; translate: 0 8px } } }
+@media (max-width: 1000px) { .banco, .angulo { grid-template-columns: minmax(0, 1fr) } .redonda canvas { max-width: min(100%, 56dvh) } .veredicto { min-height: 0 } .experimento, .e-flor, .e-azucar { grid-column: span 3 } .e-comer { grid-column: span 6 } #paso { grid-template-columns: minmax(0, 1fr) auto } .platica { grid-column: 1 / -1; order: 3 } }
+@media (max-width: 760px), (max-aspect-ratio: 9/11) {
+  .enPagina { --cabeza: calc(104px + env(safe-area-inset-top)) !important } .enPagina #cabeza nav { display: flex !important }
+  #pagina { padding-inline: 18px } #pagina h1 { font-size: clamp(40px, 12vw, 56px) } .titulo { margin-bottom: 12px } .titulo p { font-size: 16.5px } .conoces { flex-basis: 100% }
+  .barraH { position: static; gap: 8px } .busca { flex-basis: 100%; max-width: none } .chips { flex-wrap: nowrap; overflow-x: auto; margin: 0 -18px; padding: 2px 18px; scrollbar-width: none; width: calc(100% + 36px) } .chip { white-space: nowrap; min-height: 44px } .barraH .solapas { width: 100% } .barraH .solapas button { flex: 1; height: 40px }
+  .serie { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 4px } .pliego img { height: 128px } .mancha { height: 104px } .grupoH { margin: 22px 0 34px }
+  .tablero { grid-template-columns: minmax(0, 1fr); gap: 24px } .experimento, .e-flor, .e-azucar, .e-comer { grid-column: auto } .muestra, .e-flor .muestra, .e-azucar .muestra { height: 200px } .pieLab { padding-top: 11px }
+  .mesa { grid-template-columns: minmax(0, 1fr); gap: 16px } .lupa { padding: 12px 12px 14px } .lupa img { width: min(74%, 30dvh) } .cuadro2 { min-height: 0 } .rasgo { padding: 8px 12px; gap: 9px; font-size: 14px } .rasgo svg { width: 36px } .parte { min-height: 76px } .lado h2 { margin-bottom: 12px } .sospechosas { margin-top: 16px }
+  .fichaC { grid-template-columns: minmax(0, 1fr) } .fichaC .grande { order: -1; height: 170px } .leccion { grid-template-columns: 104px 1fr; gap: 15px } .leccion .muestra { height: 104px } .leccion b { font-size: 20px } .fichaC .accion { flex: 1; justify-content: center; white-space: nowrap; padding: 0 10px; font-size: 13.5px } .escena { position: sticky; top: -14px; z-index: 2; background: var(--papel); padding: 0 0 8px } .escena.redonda canvas { max-width: 38dvh } .leyendaF { gap: 4px 11px; font-size: 12.5px; justify-content: space-between; padding-top: 8px } .leyendaF span { gap: 5px } .leyendaF i { width: 11px; height: 11px }
+  #paso { left: 0; right: 0; bottom: 0; grid-template-columns: minmax(0, 1fr); padding: 24px 18px calc(12px + env(safe-area-inset-bottom)); border-radius: 24px 24px 0 0; border-width: 1px 0 0; gap: 9px } #paso h2 { font-size: 24px } #paso p { font-size: 15.5px } .avance { left: 18px; right: 62px } .platica { order: 0; padding: 9px 13px } .mueve { padding: 0 } .mueve .accion { flex: 1; justify-content: center }
+  .enClase #lamina, .enClase #mando { display: none } .enClase { --muelle: var(--paso, 190px) }
+}
+@media (max-height: 550px) and (orientation: landscape) { #paso { padding: 20px 16px 8px 20px; gap: 4px 18px; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) auto } .platica { order: 0; grid-column: auto; padding: 6px 12px } #paso p, .platica summary { font-size: 14px } #paso h2 { font-size: 20px } .avance { top: 8px } .enClase #lamina { display: none } .mueve { padding-top: 8px } }
+@media (pointer: coarse) { .chip { min-height: 44px } #paso > .redondo { width: 44px; height: 44px; top: 2px; right: 6px } }
+@media print { .guion { padding-left: 6mm } .guion li { margin: 0 0 3mm; break-inside: avoid } .guion .linea { width: 100% !important; height: 8mm } .cuadro.alto { height: 90mm } }
