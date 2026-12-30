@@ -14,7 +14,7 @@ Un jardín vivo con 58 plantas: árboles, flores, frutas y verduras. Cambia con 
 - **Herbario.** Las 58 plantas ordenadas por colección, por parentesco o de la A a la Z.
 - **Laboratorio.** Una hoja que fabrica azúcar, el ángulo de oro, una clave para identificar hojas, qué parte de la planta te comes y una flor que inventas para tu visitante.
 - **Clase.** Diez lecciones paso a paso, con preguntas para el grupo y guía para imprimir.
-- **Escuchar.** Música tranquila que cambia de día y de noche. La sala te saluda una vez por visita, y algunas plantas cuentan su historia en voz alta mientras el texto se va marcando. El botón de la bocina lo apaga todo y el navegador lo recuerda.
+- **Escuchar.** Música tranquila que cambia de día y de noche. La sala te saluda una vez por visita, y la mayoría de las plantas cuenta su historia en voz alta mientras el texto se va marcando. El botón de la bocina lo apaga todo y el navegador lo recuerda.
 
 Los enlaces se pueden compartir: `#jacaranda`, `#girasol/fruto`, `#coleccion/desierto`, `#mes/3`, `#clase/visitantes`.
 
