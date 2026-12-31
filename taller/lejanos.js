@@ -28,7 +28,7 @@ const lee = () => {
 const sal = {}, tabla = {}, corrige = q.has('calibra')
 const lu = (c) => c[0] * 0.3 + c[1] * 0.6 + c[2] * 0.1
 for (const id of (q.get('sp') || Object.keys(ESPECIES).filter((k) => ESPECIES[k].alto > 1.2 && !ESPECIES[k].roca && !ESPECIES[k].leno).join(',')).split(',')) {
-  const B = bosque(S, R), E = especie(R, ESPECIES[id], { variantes: 1 }), g = B.siembra(E, [{ x: 0, y: 0, z: 0, giro: 0.4, talla: 1, azar: 0.5, v: 0 }], { foto: 1 }), a = ESPECIES[id].alto
+  const B = bosque(S, R), E = especie(R, ESPECIES[id], { variantes: 1 }), g = B.siembra(E, [{ x: 0, y: 0, z: 0, giro: 0.4, talla: 1, azar: 0.5, v: 0 }], { foto: 1 }), a = Math.max(ESPECIES[id].alto, ESPECIES[id].ancha || 0) // «ancha»: lo que mide de lado una planta más ancha que alta.
   if (!g.sale.some((k) => k.l === 3)) { B.libera(); continue }
   const cal = g.sale.find((k) => k.l === 3).mallas[0].material.uniforms.cal.value
   const vistas = [[62, 0.4], [62, 3.6], [40, 2.2], [40, 5], [12, 0.4], [12, 3.4]]

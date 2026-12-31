@@ -50,7 +50,7 @@ export function senda(x, z) { let m = 99; for (const l of SENDAS) for (let i = 0
 const CAMAS = [['lavanda', 0.955, 0.82, 0.62, 0.85, 1.12], ['tulipan', 0.82, 0.685, 0.42, 0.9, 1.15], ['dalia', 0.685, 0.555, 0.78, 0.8, 1.05], ['amapola', 0.555, 0.43, 0.42, 0.9, 1.15], ['cempasuchil', 0.43, 0.305, 0.52, 0.85, 1.1], ['lirio', 0.305, 0.195, 0.5, 0.85, 1.05], ['girasol', 0.195, 0, 0.8, 0.85, 1.05]]
 export function siembra(ralo = 1) {
   const L = {}, r = semilla(41), mete = (id, x, z, talla = 1, mas) => (L[id] ??= []).push({ x, z, talla, giro: r() * TAU, azar: r(), v: (r() * 8) | 0, ...mas }),
-    RADIO = { secuoya: 6, baobab: 5, araucaria: 4, ginkgo: 5, arce: 5.5, abedul: 2.6, oyamel: 3.4, pino: 4, encino: 5.4, colorin: 3, ceiba: 7, cacao: 2.6, palma: 2.4, platano: 1.8, helecho: 1.8, mangle: 3, hibisco: 1.5, pasiflora: 1.4, saguaro: 1.7, nopal: 2, maguey: 1.4, biznaga: 0.6, jacaranda: 5.4, framboyan: 6, cerezo: 4, magnolia: 4.6, bugambilia: 1.9 },
+    RADIO = { secuoya: 6, baobab: 5, araucaria: 4, ginkgo: 5, arce: 5.5, abedul: 2.6, oyamel: 3.4, pino: 4, encino: 5.4, colorin: 3, ceiba: 7, cacao: 2.6, palma: 2.4, platano: 1.8, helecho: 1.8, mangle: 3, hibisco: 1.5, pasiflora: 1.4, saguaro: 1.7, nopal: 2, maguey: 1.4, biznaga: 0.6, jacaranda: 5.4, framboyan: 6, cerezo: 4, magnolia: 4.6, bugambilia: 1.9, liquidambar: 5, madrono: 3.2, cafe: 1.2, vainilla: 0.5, ocotillo: 1.9, sabila: 0.7, cazahuate: 3.6, plumeria: 2.8, camelia: 1.5, bambu: 2.6, tejocote: 2.8 },
     pon = (id, pet, lista) => { for (const [a, b, t] of lista) { const [x, z] = en(pet, a, b); mete(id, x, z, t); ocupa.push([x, z, (RADIO[id] || 1) * t]) } },
     // Relleno en manchones, como nacen los helechos.
     llena = (id, pet, n, k0, k1, t0, t1, vale = () => true) => { for (let i = 0; i < n; ) { const [x, z] = orilla(pet, r() * TAU, sqrt(mezcla(k0 * k0, k1 * k1, r()))), m = 3 + ((r() * 7) | 0); for (let j = 0; j < m && i < n; j++, i++) { const g = j * DORADO + x, q = 0.55 * sqrt(j), X = x + cos(g) * q, Z = z + sin(g) * q; if (vale(X, Z) && zona(X, Z) === pet) mete(id, X, Z, mezcla(t0, t1, r())) } } },
@@ -146,10 +146,28 @@ export function siembra(ralo = 1) {
   for (let i = 0; i < 330; i++) {
     const a = r() * TAU, q = mezcla(121, 196, sqrt(r())), x = sin(a) * q, z = cos(a) * q
     if (TALLO.some(([tx, tz]) => hypot(x - tx, z - tz) < 15) || HOJAS.some((h) => h.some((p) => hypot(p[0] - x, p[1] - z) < 13))) continue
-    mete(['encino', 'pino', 'encino', 'magnolia', 'pino', 'oyamel'][(i * 7) % 6], x, z, mezcla(0.55, 1, r()), { fondo: true })
+    mete(['encino', 'pino', 'encino', 'liquidambar', 'pino', 'oyamel'][(i * 7) % 6], x, z, mezcla(0.55, 1, r()), { fondo: true })
   }
   // Pasto alto y suelto donde nadie pisa.
   for (let i = 0; i < 2600; i++) { const a = r() * TAU, q = mezcla(24, 150, sqrt(r())), x = sin(a) * q, z = cos(a) * q, p = PETALOS.find((p) => dentro(p, x, z) < 1.09); if ((p && !['mundo', 'flor', 'bosque'].includes(p.id)) || (p && dentro(p, x, z) > 0.94) || senda(x, z) < 2.4) continue; mete('hierba', x, z, mezcla(0.5, 1.1, r())) }
+  // Las especies nuevas van al final: así no se mueve lo que ya estaba sembrado.
+  for (const a0 of [1.33, 2.28, 3.54, 5]) for (let i = 0; i < 7; i++) { const a = a0 + (i - 3) * 0.045 + (r() - 0.5) * 0.03, q = mezcla(15, 16.7, r()); mete('tule', sin(a) * q, cos(a) * q, mezcla(0.7, 1, r())) }
+  for (const a0 of [0.66, 2.02, 3.22, 4.74]) for (let i = 0; i < 6; i++) { const a = a0 + (i - 2.5) * 0.05 + (r() - 0.5) * 0.03, q = mezcla(17.1, 18.3, r()); mete('lobelia', sin(a) * q, cos(a) * q, mezcla(0.8, 1.1, r())) }
+  pon('liquidambar', 'bosque', [[29, -10.5, 0.86], [31, 10, 0.74], [7, 10, 0.6], [6, -20, 0.66]])
+  pon('madrono', 'bosque', [[-10, 17.5, 1], [-31, 6, 0.9], [-33, -4, 0.8], [0, 4, 0.84], [3.5, -8.5, 0.92]])
+  pon('cafe', 'selva', [[-1.5, -15, 1], [0.4, -16.8, 0.85], [11, 7.5, 1], [12.6, 9.3, 0.86], [17, -6, 0.95], [-13.5, 9, 1], [-11.6, 9.8, 0.8], [24, 15.5, 0.9], [-22.5, 7, 0.86]])
+  pon('vainilla', 'selva', [[-16, -12.5, 1], [-14.8, -13, 0.86], [-26.5, -4, 0.94], [23, -9.5, 1], [2.5, -20.5, 0.9]])
+  pon('ocotillo', 'desierto', [[0, -18, 1], [15, 5, 0.94], [-5.5, 11, 0.9], [31.5, 7, 0.86], [-24.5, 9, 0.8], [-10, -9, 1], [22, 17, 0.9], [12.5, -19.5, 0.76]])
+  for (const [a, b] of [[-15.5, 4], [22.5, 10], [11, 19], [-9.5, -18.5], [-32.5, -3.5]]) pon('sabila', 'desierto', [[a, b, 1], [a + 1.1, b + 0.6, 0.8], [a - 0.4, b + 1.2, 0.9], [a + 0.5, b - 1.1, 0.7]])
+  pon('cazahuate', 'flor', [[-23, -10.5, 0.94], [5, 19, 0.86], [20.5, -14.5, 1]])
+  pon('plumeria', 'flor', [[-2.5, 9, 1], [4.5, -6, 0.9], [-27.5, 8.5, 0.86], [17, 9.5, 0.8]])
+  pon('camelia', 'mundo', [[-9, 7, 1], [-7, 8.8, 0.8], [-24, -10.5, 1], [-3, -11.5, 0.92], [7, -19, 0.86], [-23, 12.5, 0.9]])
+  pon('bambu', 'mundo', [[-7, 17.5, 0.8], [25.5, -11.5, 1], [15.5, 17.5, 0.86], [-13.5, -3.5, 0.55]])
+  // La flor de tigre brota donde el tulipán ya se secó, y el mirasol donde hubo amapolas: la misma cama da dos veces.
+  cama('tigridia', F, 0.8, 0.705, 0.62, 0.9, 1.15)
+  cama('mirasol', F, 0.54, 0.445, 0.86, 0.8, 1.05)
+  for (let j = 0; j < 3; j++) surco('amaranto', -11, 4 - j, -16.4 - j * 1.1, 0.72, 0.75, 1)
+  pon('tejocote', H, [[5, 19.5, 1], [-30, 5.5, 0.9], [19.5, 17, 0.8], [-29.5, -5.5, 0.84]])
   return L
 }
 // Plano pintado: rojo = grava, verde = hojarasca, azul = tierra labrada; negro = pasto.
@@ -165,7 +183,7 @@ export function dibuja(L, lado = 1024) {
   llena('desierto', '#d00')
   // Hojarasca al pie de cada árbol.
   c.globalCompositeOperation = 'lighter'
-  for (const [id, q] of [['secuoya', 9], ['baobab', 8], ['araucaria', 6], ['ginkgo', 6], ['arce', 7], ['abedul', 3.4], ['jacaranda', 6], ['framboyan', 6], ['cerezo', 4.6], ['magnolia', 6], ['ahuehuete', 6], ['sauce', 4], ['aguacate', 5], ['mango', 6], ['naranjo', 3], ['manzano', 3.4], ['bugambilia', 2.4]]) for (const p of L[id] || []) { if (p.fondo) continue; const R = q * p.talla, g = c.createRadialGradient(p.x, p.z, R * 0.25, p.x, p.z, R); g.addColorStop(0, '#0d0'); g.addColorStop(1, '#000'); c.fillStyle = g; c.beginPath(); c.arc(p.x, p.z, R, 0, TAU); c.fill() }
+  for (const [id, q] of [['secuoya', 9], ['baobab', 8], ['araucaria', 6], ['ginkgo', 6], ['arce', 7], ['abedul', 3.4], ['jacaranda', 6], ['framboyan', 6], ['cerezo', 4.6], ['magnolia', 6], ['ahuehuete', 6], ['sauce', 4], ['aguacate', 5], ['mango', 6], ['naranjo', 3], ['manzano', 3.4], ['bugambilia', 2.4], ['liquidambar', 6], ['madrono', 4], ['cazahuate', 4], ['plumeria', 3], ['camelia', 2], ['bambu', 4], ['tejocote', 3.2]]) for (const p of L[id] || []) { if (p.fondo) continue; const R = q * p.talla, g = c.createRadialGradient(p.x, p.z, R * 0.25, p.x, p.z, R); g.addColorStop(0, '#0d0'); g.addColorStop(1, '#000'); c.fillStyle = g; c.beginPath(); c.arc(p.x, p.z, R, 0, TAU); c.fill() }
   c.globalCompositeOperation = 'source-over'
   // Camas de flores y surcos.
   const F = 'flores'
@@ -173,7 +191,7 @@ export function dibuja(L, lado = 1024) {
   for (const s of [-1, 1]) for (const [f0, f1] of [[0.2, 1.56], [PI - 1.08, PI - 0.28]]) { c.beginPath(); for (let i = 0; i <= 16; i++) c.lineTo(...orilla(F, s * mezcla(f0, f1, i / 16), 1.11)); c.strokeStyle = '#00f'; c.lineWidth = 2; c.lineCap = 'round'; c.stroke() }
   const franja = (id, r0, r1, s, w, col = '#00f') => { c.beginPath(); c.moveTo(...en(id, r0, s)); c.lineTo(...en(id, r1, s)); c.lineWidth = w; c.lineCap = 'round'; c.strokeStyle = col; c.stroke() }
   for (let j = 0; j < 7; j++) franja('huerto', -10.6, 7.6, -6 + j * 1.9, 1.34)
-  for (const [s, a, b, w] of [[-10.3, -16.5, 9.5, 2.5], [-13.65, -14.4, 7.2, 2.3], [10.25, -17.4, 9.4, 2.3], [13.15, -15.4, 6.4, 1.7], [15.75, -12.4, 3.4, 1.7]]) franja('huerto', a, b, s, w)
+  for (const [s, a, b, w] of [[-10.3, -16.5, 9.5, 2.5], [-13.65, -14.4, 7.2, 2.3], [10.25, -17.4, 9.4, 2.3], [13.15, -15.4, 6.4, 1.7], [15.75, -12.4, 3.4, 1.7], [-17.4, -11.4, 3.6, 3]]) franja('huerto', a, b, s, w)
   petalo('huerto', 0.93)
   c.lineWidth = 1.3
   c.strokeStyle = '#00f'

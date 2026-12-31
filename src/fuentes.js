@@ -1,4 +1,4 @@
-// Una fuente principal por especie. La revisión se hizo el 30 de diciembre de 2026.
+// Una fuente principal por especie; algunas llevan dos. La revisión se hizo el 30 de diciembre de 2026.
 export const FUENTES = {
   ahuehuete: ["Flora of the World (datos POWO)", "https://floraoftheworld.org/taxons/78338099-0328-3f4c-8e99-0a699aa13683"],
   nenufar: ["Biología reproductiva de N. ampla (SciELO)", "https://hml-ve.scielo.org/scielo.php?script=sci_arttext&pid=S0084-59062008000200013"],
@@ -58,4 +58,20 @@ export const FUENTES = {
   naranjo: ["Nature (Wu y col.): origen de los cítricos", "https://hal.inrae.fr/hal-02629341/file/2018_Albert%20Wu_Nature_1.pdf"],
   mango: ["Embajada de México en Filipinas (SRE)", "https://embamex.sre.gob.mx/filipinas/bienvenido-a-filipinas-relaciones-bilaterales"],
   manzano: ["PLOS Genetics (Cornille y col.): origen de la manzana", "https://journals.plos.org/plosgenetics/article/info:doi/10.1371/journal.pgen.1002703"],
+  tule: ["Flora del desierto de Sonora: Typha domingensis", "https://southwestdesertflora.com/WebsiteFolders/All_Species/Typhaceae/Typha%20domingensis,%20Southern%20Cattail.html", "México Desconocido: artesanías de tule", "https://www.mexicodesconocido.com.mx/artesanias-de-tule.html"],
+  lobelia: ["Sociedad de Plantas Nativas de Nuevo México", "https://npsnm.org/wildflowersnm/Lobelia_cardinalis.html"],
+  liquidambar: ["Universidad Estatal de Carolina del Norte", "https://plants.ces.ncsu.edu/plants/liquidambar-styraciflua/", "Wikipedia: Liquidambar styraciflua", "https://es.wikipedia.org/wiki/Liquidambar_styraciflua"],
+  madrono: ["Trees and Shrubs Online: Arbutus xalapensis", "https://www.treesandshrubsonline.org/articles/arbutus/arbutus-xalapensis/"],
+  cafe: ["Perfect Daily Grind: la flor del cafeto", "https://perfectdailygrind.com/es/2021/08/24/por-que-florecen-los-cafetos-y-que-significa-para-los-productores/", "Wikipedia: Coffea arabica", "https://es.wikipedia.org/wiki/Coffea_arabica"],
+  vainilla: ["Universidad de Florida IFAS: vainilla", "https://ask.ifas.ufl.edu/es/publication/EP661", "Wikipedia: historia de la vainilla", "https://es.wikipedia.org/wiki/Vanilla_planifolia"],
+  ocotillo: ["Servicio de Parques Nacionales de EE. UU.", "https://www.nps.gov/jotr/learn/nature/ocotillo.htm", "Wikipedia en inglés: Fouquieria splendens", "https://en.wikipedia.org/wiki/Fouquieria_splendens"],
+  sabila: ["Universidad Estatal de Carolina del Norte: Aloe vera", "https://plants.ces.ncsu.edu/plants/aloe-vera/", "Wikipedia: Aloe vera", "https://es.wikipedia.org/wiki/Aloe_vera"],
+  cazahuate: ["Anales de Biología: polinización del cazahuate", "https://revistas.um.es/analesbio/article/view/309421", "Wikipedia: Ipomoea murucoides", "https://es.wikipedia.org/wiki/Ipomoea_murucoides"],
+  plumeria: ["Wikipedia: Plumeria rubra", "https://es.wikipedia.org/wiki/Plumeria_rubra", "Wikipedia en inglés: su engaño a las esfinges", "https://en.wikipedia.org/wiki/Plumeria_rubra"],
+  camelia: ["Wikipedia: Camellia japonica", "https://es.wikipedia.org/wiki/Camellia_japonica", "Wikipedia en inglés: quién la poliniza", "https://en.wikipedia.org/wiki/Camellia_japonica"],
+  bambu: ["Wikipedia en inglés: Phyllostachys edulis", "https://en.wikipedia.org/wiki/Phyllostachys_edulis"],
+  mirasol: ["México Desconocido: campos de mirasol en Amealco", "https://escapadas.mexicodesconocido.com.mx/campos-de-flores-cerca-de-cdmx/", "Wikipedia en inglés: Cosmos bipinnatus", "https://en.wikipedia.org/wiki/Cosmos_bipinnatus"],
+  tigridia: ["Diccionario náhuatl de la Universidad de Oregón", "https://nahuatl.wired-humanities.org/node/200054", "Wikipedia: Tigridia pavonia", "https://es.wikipedia.org/wiki/Tigridia_pavonia"],
+  amaranto: ["Wikipedia: Amaranthus hypochondriacus", "https://es.wikipedia.org/wiki/Amaranthus_hypochondriacus"],
+  tejocote: ["El Universal: el tejocote en Puebla", "https://www.eluniversal.com.mx/nacion/tejocote-relegado-al-fondo-del-vaso/", "Wikipedia: Crataegus mexicana", "https://es.wikipedia.org/wiki/Crataegus_mexicana"],
 }

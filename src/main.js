@@ -118,6 +118,7 @@ const ORDEN = {
   coleccion: (k) => { if (H.abierta) H.cierra(); if (modo === 'estudio') vuelve(); M.coleccion(k) },
   vuelve, cierra: () => { M.para(); M.cierra() }, asa: () => M.asa(), otra: () => M.otra(), azar: () => M.azar(), solapa: (k) => M.solapa(k), florece: () => M.florece(),
   mas: () => P.cam.acerca(0.72), menos: () => P.cam.acerca(1 / 0.72), cenital: () => { M.para(); M.vista('cenital') }, pie: () => { M.para(); M.vista('pie') },
+  girar: () => M.gira(), cielo: () => M.cielo(),
   hora: (k) => M.ponHora(k), luz: () => M.ponHora('otra'), anio: () => { M.para(); M.pasaAnio() }, paseo: () => M.pasea(),
   mes(k) { M.paraAnio(); if (H.abierta) H.cierra(); P.pon(+k + 0.5) }, hoy() { const d = new Date(); M.paraAnio(); P.pon(d.getMonth() + (d.getDate() - 1) / 31) },
 }

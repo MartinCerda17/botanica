@@ -51,6 +51,11 @@ for (const [id, sp] of Object.entries({ ...ESPECIES, ...ANTIGUAS, ...JARDIN })) 
     assert(fuera.count === uvH.count); cartas += I.length / 3; g.dispose()
   }
 }
+// De lejos ninguna planta se borra: hasta la más chica conserva dos cartas en cada distancia.
+for (const [id, sp] of Object.entries({ ...ESPECIES, ...ANTIGUAS, ...JARDIN })) if (sp.mata) for (let v = 1; v <= 4; v++) for (const l of [1, 2]) {
+  const g = follaje(esqueleto(sp, v), sp, l, 1, 1, 0), n = g ? g.index.count / (l > 1 ? 6 : 12) : 0
+  assert(n >= 2, `${id}, variante ${v}: solo ${n} cartas en la distancia ${l}`); g.dispose()
+}
 // La decisión de qué carta se ve tampoco puede usar vida.z, que es distinto en cada esquina y solo sirve para mecerla.
 const decide = { materia: ['vec3 hojaPunto(', 'return talla<.002?vec3(1e5):position+fuera.xyz*tam*talla;}\n`'], lejano: ['void main(){float cual=floor(vida.y', 'vec3 p=position'] }
 for (const [f, [de, a]] of Object.entries(decide)) {

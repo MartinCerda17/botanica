@@ -4,8 +4,9 @@ import { FUENTES } from './fuentes.js'
 import { PARIENTES } from './parientes.js'
 import { PETALOS } from './plano.js'
 import { MESES, enMes, estado, mesDe, vuelta } from './tiempo.js'
+import { giro } from './vivo/giro.js'
 import { $, I, angosto, btn, calma, dedo, esc, ext, formula, foto, icono, sala } from './ui.js'
-import { CalendarDays, Cherry, CircleCheck, CirclePause, CirclePlay, Dices, Eye, Expand, Flower2, Footprints, Leaf, Lightbulb, Map as Mapa, Microscope, Minus, MoonStar, Plus, Route, Shuffle, Sprout, Sun, Sunset, TreePine, X } from 'lucide'
+import { CalendarDays, Cherry, CircleCheck, CirclePause, CirclePlay, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Dices, Eye, Expand, Flower2, Footprints, Leaf, Lightbulb, Map as Mapa, Microscope, Minus, MoonStar, Plus, Rotate3d, Route, Shuffle, Sprout, Sun, Sunset, Telescope, TreePine, X } from 'lucide'
 
 const HORAS = [['dia', Sun, 'De día'], ['tarde', Sunset, 'Atardecer'], ['noche', MoonStar, 'De noche']], RELOJ = { dia: [10.4, 0], tarde: [17.2, 0.85], noche: [21.5, 0] }
 export const COL = Object.fromEntries(COLECCIONES.map((c) => [c.id, c]))
@@ -87,8 +88,11 @@ export function mirador({ P, lienzo, nota, avisa, escucha = () => '' }) {
   // ---------- Mandos ----------
   function mando() {
     const pie = P.cam.modo === 'pie', cen = P.cam.cenital
-    $('mando').innerHTML = `<div role="group" aria-label="Acercamiento" class="soloAncho">${icono('mas', Plus, 'Acercar')}${icono('menos', Minus, 'Alejar')}</div><div role="group" aria-label="Punto de vista">${icono('cenital', Mapa, 'Ver desde arriba', cen)}${icono('pie', Footprints, 'Caminar por el jardín', pie)}</div><div role="group" aria-label="Luz">${angosto() ? icono('luz', HORAS.find((h) => h[0] === hora)[1], 'Cambiar la luz: ' + HORAS.find((h) => h[0] === hora)[2]) : HORAS.map(([k, ic, t]) => icono('hora:' + k, ic, t, hora === k)).join('')}</div><div role="group" aria-label="Pantalla" class="soloAncho">${icono('limpia', Expand, 'Ocultar controles')}</div>`
+    $('mando').innerHTML = `<div role="group" aria-label="Acercamiento" class="soloAncho">${icono('mas', Plus, 'Acercar')}${icono('menos', Minus, 'Alejar')}</div><div role="group" aria-label="Punto de vista">${icono('cenital', Mapa, 'Ver desde arriba', cen)}${icono('pie', Footprints, 'Caminar por el jardín', pie)}${icono('girar', Rotate3d, 'Girar al arrastrar', P.cam.gira)}${icono('cielo', Telescope, 'Mirar al cielo')}</div><div role="group" aria-label="Luz">${angosto() ? icono('luz', HORAS.find((h) => h[0] === hora)[1], 'Cambiar la luz: ' + HORAS.find((h) => h[0] === hora)[2]) : HORAS.map(([k, ic, t]) => icono('hora:' + k, ic, t, hora === k)).join('')}</div><div role="group" aria-label="Pantalla" class="soloAncho">${icono('limpia', Expand, 'Ocultar controles')}</div>`
   }
+  const rueda = giro($('giro'), P.cam, [ChevronUp, ChevronRight, ChevronDown, ChevronLeft].map((x) => I(x, 20)))
+  function gira() { P.cam.gira = !P.cam.gira; mando(); nota(P.cam.gira ? 'Ahora arrastrar gira y levanta la mirada' : 'Ahora arrastrar mueve el jardín', 2600) }
+  function cielo() { para(); cierra(false); P.cielo(); mando() }
   function ponHora(k) { if (k === 'otra') k = HORAS[(HORAS.findIndex((h) => h[0] === hora) + 1) % 3][0]; if (hora === k) return; hora = k; P.hora(...RELOJ[k]); mando(); avisa('hora', k) }
   function vista(k) {
     if (k === 'pie') {
@@ -168,13 +172,13 @@ export function mirador({ P, lienzo, nota, avisa, escucha = () => '' }) {
     <h4>Hoja</h4><p>${p.hoja}</p>
     ${p.flor ? `<h4>Flor</h4>${formulaHtml(p.flor.formula)}<p>${p.flor.texto}</p>` : ''}
     ${p.fruto ? `<h4>${p.linaje === 'helechos' ? 'Reproducción' : ['cicadas', 'coniferas', 'ginkgos'].includes(p.linaje) ? 'Semillas' : 'Fruto: ' + minuscula(p.fruto.tipo)}</h4><p>${p.fruto.texto}</p>` : ''}
-    <h4>¿Quién lleva su ${p.linaje === 'helechos' ? 'espora' : 'polen'}?</h4><div class="fichas">${(p.visita || []).map((v) => `<span class="fichita">${VISITAS[v]}</span>`).join('')}</div>
+    <h4>¿Quién lleva su ${p.linaje === 'helechos' ? 'espora' : 'polen'}?</h4><div class="fichas">${(p.visita || []).map((v) => `<span class="fichita">${VISITAS[v]}</span>`).join('') || 'No encontramos una fuente que lo confirme.'}</div>
     <h4>¿Sabías que…?</h4><ul>${p.saber.map((s) => `<li>${s}</li>`).join('')}</ul>
     ${p.cuidado ? `<h4>Cuidado</h4><p>${p.cuidado}</p>` : ''}
     <details class="piensa"><summary>${I(Lightbulb, 18)}<span>${p.pregunta[0]}<small>Toca para ver la respuesta</small></span></summary><p>${p.pregunta[1]}</p></details>
     <h4>${l[0]}</h4><p>${l[1]}.</p>
     ${pr.length ? `<h4>Sus parientes de la época de los dinosaurios</h4><div class="fichas">${pr.map(([id, n]) => `<a class="fichita" href="${sala('mesozoico', 'planta/' + id)}">${n}</a>`).join('')}</div>` : ''}
-    <div class="pie">${f ? ext('Fuente: ' + f[0], f[1]) : ''}</div>`
+    <div class="pie">${f ? ext('Fuente: ' + f[0], f[1]) + (f[2] ? ' · ' + ext(f[2], f[3]) : '') : ''}</div>`
   }
   function encuadra() {
     if (!ficha) return P.cam.corre(0, 0)
@@ -288,6 +292,7 @@ export function mirador({ P, lienzo, nota, avisa, escucha = () => '' }) {
   })
 
   function cuadro(dt) {
+    rueda.pinta(P.cam.rumbo)
     if (viaje && viaje.falta > 0) viaje.falta -= dt
     else if (anda) {
       const queda = viaje ? vuelta(viaje.a - P.mes) : 12, paso = Math.min(dt * (viaje?.paso ?? 0.4), queda)
@@ -306,6 +311,7 @@ export function mirador({ P, lienzo, nota, avisa, escucha = () => '' }) {
     asa() { if (performance.now() - freno > 260) asa() },
     otra() { const e = ficha && P.ejemplar(ficha.id, ficha.o); if (e) elige(e) },
     azar() { const l = PLANTAS.filter((p) => p.id !== ficha?.id && !P.dormida(p.id)); para(); elige(l[Math.floor(Math.random() * l.length)].id) },
+    gira, cielo,
     solapa(k) { if (solapa === k) return; solapa = k; tira(); $('tira').scrollTo({ left: 0 }) },
     get ficha() { return ficha }, get tour() { return !!tour }, get anda() { return !!anda }, get zona() { return zona }, get tocado() { return tocado }, get hora() { return hora },
   }

@@ -11,14 +11,14 @@ const cuantas = () => di(() => document.querySelectorAll('#pliegos [data-ir^="pl
 try {
   await hasta(() => jardin.H.abierta === 'herbario')
   const todas = await cuantas()
-  assert.equal(todas, 58); let n = await imagenes('herbario')
-  for (const orden of ['parentesco', 'az', 'coleccion']) { await haz('orden:' + orden); assert.equal(await cuantas(), 58, orden) }
+  assert.equal(todas, 74); let n = await imagenes('herbario')
+  for (const orden of ['parentesco', 'az', 'coleccion']) { await haz('orden:' + orden); assert.equal(await cuantas(), 74, orden) }
   // Buscar sin acentos y por familia; al borrar vuelven todas.
   const busca = async (t) => { await p.click('#busca', { clickCount: 3 }); await p.keyboard.press('Backspace'); if (t) await p.type('#busca', t); return cuantas() }
   assert.equal(await busca('maguey'), 1); assert((await busca('mexico')) >= 10); assert((await busca('fabaceae')) >= 3); assert.equal(await busca('zzz'), 0)
-  assert.match(await di(() => document.getElementById('pliegos').textContent), /\S/); assert.equal(await busca(''), 58)
+  assert.match(await di(() => document.getElementById('pliegos').textContent), /\S/); assert.equal(await busca(''), 74)
   const filtros = await di(() => [...document.querySelectorAll('[data-ir^="filtro:"]')].map((b) => b.dataset.ir)); assert(filtros.length >= 4)
-  for (const f of filtros) { await haz(f); const k = await cuantas(); assert(f.endsWith('todas') ? k === 58 : k > 3 && k < 58, f + ' ' + k) }
+  for (const f of filtros) { await haz(f); const k = await cuantas(); assert(f.endsWith('todas') ? k === 74 : k > 3 && k < 74, f + ' ' + k) }
   // Laboratorio: los cinco experimentos.
   await toca('laboratorio', 200); n += await imagenes('laboratorio')
   await haz('laboratorio:azucar', 250)
@@ -41,7 +41,7 @@ try {
   assert(fin[2] && fin[0] === fin[1] && fin[1] >= 5, 'comer: ' + fin); await haz('otraRonda'); n += await imagenes('comer')
   // Guía: cada planta con sus fuentes y ningún enlace roto por escrito.
   await haz('guia', 150)
-  const g = await di(() => [...document.querySelectorAll('#pagina a[href]')].map((a) => a.getAttribute('href'))); assert(g.length > 58); for (const u of g) assert((/^(https:\/\/|#|\.\.?\/)/.test(u) || fs.existsSync('docs/' + u)), 'enlace raro: ' + u)
+  const g = await di(() => [...document.querySelectorAll('#pagina a[href]')].map((a) => a.getAttribute('href'))); assert(g.length > 74); for (const u of g) assert((/^(https:\/\/|#|\.\.?\/)/.test(u) || fs.existsSync('docs/' + u)), 'enlace raro: ' + u)
   await p.keyboard.press('Escape'); await hasta(() => !jardin.H.abierta)
   // Con el teclado se llega a los botones y siempre se ve dónde estás.
   await p.keyboard.press('Tab'); const foco = await di(() => { const e = document.activeElement, s = getComputedStyle(e); return [e.tagName, s.outlineStyle !== 'none' || s.boxShadow !== 'none'] }); assert(foco[0] !== 'BODY' && foco[1], foco.join(' '))

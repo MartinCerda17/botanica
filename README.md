@@ -2,16 +2,16 @@
 
 **[Entrar al jardín](https://martincerda17.github.io/botanica/)** · [Estudiar una flor por dentro](https://martincerda17.github.io/botanica/#jacaranda/flor) · [Herbario](https://martincerda17.github.io/botanica/#herbario) · [Laboratorio](https://martincerda17.github.io/botanica/#laboratorio) · [Para la clase](https://martincerda17.github.io/botanica/#clase) · [Museo de Mundos](https://martincerda17.github.io/)
 
-Un jardín vivo con 58 plantas: árboles, flores, frutas y verduras. Cambia con los meses, así que cada vez que entras algo distinto está floreciendo. Todo se dibuja con código en tu equipo: no hay fotos ni modelos descargados.
+Un jardín vivo con 74 plantas: árboles, flores, frutas y verduras. Cambia con los meses, así que cada vez que entras algo distinto está floreciendo. Todo se dibuja con código en tu equipo: no hay fotos ni modelos descargados.
 
 ![El jardín de Botánica junto al lago](docs/jardin.jpg)
 
 ## Qué se puede hacer
 
-- **Pasear por el jardín.** Ocho colecciones alrededor de un lago. Se mira desde arriba o se camina entre los árboles, de día, de tarde o de noche.
+- **Pasear por el jardín.** Ocho colecciones alrededor de un lago. Se mira desde arriba, se gira con la rueda de flechas o se camina entre los árboles, de día, de tarde o de noche. El telescopio lleva a la orilla del lago, a ver la luna.
 - **Mover los meses.** Se ve qué florece, qué da fruto y quién pierde sus hojas. «Ver pasar el año» recorre los doce.
 - **Estudiar por dentro.** Cada planta tiene hasta cinco láminas en 3D: planta, tronco, hoja, flor y fruto. La planta crece desde la semilla, la flor se desarma por piezas y el tronco muestra sus anillos.
-- **Herbario.** Las 58 plantas ordenadas por colección, por parentesco o de la A a la Z.
+- **Herbario.** Las 74 plantas ordenadas por colección, por parentesco o de la A a la Z.
 - **Laboratorio.** Una hoja que fabrica azúcar, el ángulo de oro, una clave para identificar hojas, qué parte de la planta te comes y una flor que inventas para tu visitante.
 - **Clase.** Diez lecciones paso a paso, con preguntas para el grupo y guía para imprimir.
 - **Escuchar.** Música tranquila que cambia de día y de noche. La sala te saluda una vez por visita, y la mayoría de las plantas cuenta su historia en voz alta mientras el texto se va marcando. El botón de la bocina lo apaga todo y el navegador lo recuerda.

@@ -1,4 +1,4 @@
-// Las 58 plantas, lámina por lámina: cada una se dibuja, sin errores y sin quedarse en blanco.
+// Las 74 plantas, lámina por lámina: cada una se dibuja, sin errores y sin quedarse en blanco.
 import { abre, assert } from './base.mjs'
 const [k, n] = (process.argv[2] || '0/1').split('/').map(Number)
 const { p, errores, cierra, di, hasta } = await abre('hibisco/flor', { w: 900, h: 600, q: '?nivel=0', quieto: true })

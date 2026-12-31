@@ -13,6 +13,7 @@ export const CLAVE = {
   pino: { forma: 'aguja' }, oyamel: { forma: 'aguja' }, secuoya: { forma: 'aguja' }, ahuehuete: null,
   encino: lam('red', 'dientes', 'ovalada'), abedul: lam('red', 'dientes', 'redonda'), cerezo: lam('red', 'dientes', 'ovalada'), manzano: lam('red', 'dientes', 'ovalada'), hibisco: lam('red', 'dientes', 'ovalada'),
   magnolia: lam('red', 'liso', 'ovalada'), aguacate: lam('red', 'liso', 'ovalada'), naranjo: lam('red', 'liso', 'ovalada'), mangle: lam('red', 'liso', 'ovalada'), mango: lam('red', 'liso', 'angosta'), sauce: null, cacao: null, bugambilia: lam('red', 'liso', 'redonda'),
+  tejocote: lam('red', 'dientes', 'ovalada'), camelia: lam('red', 'dientes', 'ovalada'), cafe: lam('red', 'liso', 'ovalada'), madrono: lam('red', 'liso', 'ovalada'), plumeria: lam('red', 'liso', 'angosta'), cazahuate: lam('red', 'liso', 'angosta'), liquidambar: lam('mano'),
   ginkgo: lam('mano'), arce: lam('mano'), maracuya: lam('mano'), calabaza: lam('mano'), girasol: lam('mano'), nenufar: lam('mano'), alcatraz: null,
   maiz: lam('paralelos'), tulipan: lam('paralelos'), azucena: lam('paralelos'), platano: null,
   ceiba: dedos('muchas'), baobab: dedos('muchas'), colorin: dedos('tres', 'liso'), frijol: dedos('tres', 'liso'), fresa: dedos('tres', 'dientes'),

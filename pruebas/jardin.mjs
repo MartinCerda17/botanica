@@ -3,7 +3,7 @@ import { abre, assert, espera } from './base.mjs'
 const { p, errores, cierra, haz, toca, hasta, di } = await abre('', { w: 1280, h: 768 })
 try {
   await di(() => jardin.P.termina())
-  assert.equal(await di(() => jardin.plantas.length), 58)
+  assert.equal(await di(() => jardin.plantas.length), 74)
   // Tocar el dibujo abre la ficha de lo que se ve ahí, aunque ya haya otra planta elegida.
   await haz('mes:7', 100)
   await hasta(() => Math.abs(jardin.P.mes - 7.5) < 0.05)
@@ -24,6 +24,15 @@ try {
   const enero = await mancha(0), abril = await mancha(3)
   assert.notEqual(enero, abril)
   await toca('hora:noche', 1100); assert(await di(() => document.body.classList.contains('noche')))
+  // De noche se mira hacia arriba, con la luna dentro del cuadro; la rueda gira y la aguja devuelve la vista normal.
+  await toca('cielo', 3600)
+  const alza = await di(() => { const v = jardin.P.cam.C.matrixWorldInverse.elements, y = -jardin.P.cam.C.matrixWorld.elements[9]; return [y, v.length] })
+  assert(alza[0] > -0.05, 'la cámara no mira hacia arriba: ' + alza[0].toFixed(2))
+  const rumbo = () => di(() => jardin.P.cam.actual.az), r0 = await rumbo(), g = await p.evaluate(() => { const c = document.querySelector('#giro .derecha').getBoundingClientRect(); return [c.x + c.width / 2, c.y + c.height / 2] })
+  await p.mouse.move(...g); await p.mouse.down(); await espera(600); await p.mouse.up(); assert(Math.abs((await rumbo()) - r0) > 0.2, 'la rueda no giró')
+  await p.evaluate(() => document.querySelector('[data-norte]').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))); await espera(1900)
+  assert(Math.abs(await rumbo()) < 0.02, 'no volvió a la vista normal')
+  await toca('girar'); assert(await di(() => jardin.P.cam.gira)); await toca('girar')
   await toca('hora:dia', 1100)
   // El maíz es semilla hasta abril y desde mayo crece de tamaño, con sus hojas: nunca una vara pelona.
   const milpa = async (mes) => { await mancha(mes); return di(async () => { await new Promise((r) => setTimeout(r, 120)); const g = jardin.P.grupos.get('maiz'); return [g.t[0] / g.adulta.t[0], g.crece[0], g.sale.reduce((s, k) => s + k.n, 0)] }) }

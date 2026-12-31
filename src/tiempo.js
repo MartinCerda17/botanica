@@ -11,7 +11,7 @@ export function enMes(l, t) {
 }
 // Hierbas que cada año nacen y se secan: cuándo brotan, cuándo están completas y cuándo empiezan a secarse.
 // Tardan medio mes en secarse: después de 11.5 no alcanzarían y desaparecerían de golpe en enero.
-const CICLO = { maiz: [4, 6.4, 11.5], frijol: [5, 6.5, 10.7], calabaza: [5, 6.5, 11], chile: [2.8, 4.4, 11], jitomate: [2, 3.5, 10.9], papa: [4, 5.4, 9.8], girasol: [3.4, 5.4, 10.3], cempasuchil: [4.8, 8, 11.5], amapola: [1, 3.2, 8], tulipan: [1, 2.3, 6.8], lirio: [2.4, 6, 11.2], dalia: [3.4, 5.2, 11.2] }
+const CICLO = { maiz: [4, 6.4, 11.5], frijol: [5, 6.5, 10.7], calabaza: [5, 6.5, 11], chile: [2.8, 4.4, 11], jitomate: [2, 3.5, 10.9], papa: [4, 5.4, 9.8], girasol: [3.4, 5.4, 10.3], cempasuchil: [4.8, 8, 11.5], amapola: [1, 3.2, 8], tulipan: [1, 2.3, 6.8], lirio: [2.4, 6, 11.2], dalia: [3.4, 5.2, 11.2], mirasol: [5.4, 7.4, 11.5], tigridia: [4.8, 6.5, 10], amaranto: [4.8, 7.3, 11.5] }
 export const anual = (modelo) => !!CICLO[modelo]
 export function crecido(modelo, t) {
   const c = CICLO[modelo]

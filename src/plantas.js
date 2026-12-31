@@ -20,7 +20,7 @@ export const LINAJES = {
   monocotiledoneas: ['Monocotiledóneas', 'Flores en múltiplos de tres y hojas de nervios paralelos'],
   eudicotiledoneas: ['Eudicotiledóneas', 'Flores casi siempre en múltiplos de cuatro o cinco y hojas de nervios en red'],
 }
-export const VISITAS = { abeja: 'Abejas', abejorro: 'Abejorros', xilocopa: 'Abejas carpinteras', murcielago: 'Murciélagos', colibri: 'Colibríes', escarabajo: 'Escarabajos', mosquita: 'Mosquitas', viento: 'El viento', tejedor: 'Pájaros tejedores', sola: 'Se poliniza sola', picudo: 'Picudos' }
+export const VISITAS = { abeja: 'Abejas', abejorro: 'Abejorros', xilocopa: 'Abejas carpinteras', murcielago: 'Murciélagos', colibri: 'Colibríes', escarabajo: 'Escarabajos', mosquita: 'Mosquitas', viento: 'El viento', tejedor: 'Pájaros tejedores', sola: 'Se poliniza sola', picudo: 'Picudos', esfinge: 'Mariposas nocturnas', anteojitos: 'Pájaros anteojitos', mariposa: 'Mariposas' }
 export const PLANTAS = [
   // ---------- El lago ----------
   {
@@ -54,6 +54,22 @@ export const PLANTAS = [
     hoja: 'Larga y angosta, con el borde finamente dentado.', flor: { formula: '♂ A2 · ♀ G(2)', texto: 'Diminutas y sin pétalos, juntas en espigas llamadas amentos. Hay árboles machos y árboles hembras.' }, fruto: { tipo: 'Cápsula', texto: 'Suelta semillas con pelusa que vuelan lejos.' }, visita: ['abeja', 'viento'], raiz: 'extendida',
     meses: { flor: [2, 3], fruto: [4, 5], otono: [11, 12], sinHoja: [1] }, calendario: MX,
     saber: ['En Xochimilco otro sauce, el ahuejote, detiene con sus raíces la orilla de las chinampas.'], pregunta: ['¿Qué medicina famosa se inspiró en la corteza del sauce?', 'La aspirina.'],
+  },
+  {
+    id: 'tule', nombre: 'Tule', cientifico: 'Typha domingensis', familia: 'Typhaceae', linaje: 'monocotiledoneas', col: 'lago', porte: 'Hierba acuática', origen: 'Casi todo el mundo; en México, de norte a sur', altura: 'Hasta 2.5 m', vida: 'Perenne',
+    gancho: 'La hierba que se vuelve petate',
+    texto: 'Vive en la orilla de lagos, pantanos y canales, con las raíces bajo el agua. Eso café que parece salchicha es una espiga: muchísimas flores femeninas, muy apretadas. Con sus hojas secas se tejen petates y canastas, como los que se hacen junto al lago de Pátzcuaro. Su nombre viene del náhuatl tōllin.',
+    hoja: 'De metro y medio de largo y apenas un centímetro de ancho.', flor: { formula: '♂ A3 · ♀ G1', texto: 'Las masculinas van arriba, en una espiga amarilla. Las femeninas van abajo. Entre las dos queda un tramo de tallo desnudo.', modelo: 'tule' }, fruto: { tipo: 'Aquenio', modelo: 'tule', texto: 'Mide de uno a dos milímetros. Sus pelitos ayudan a que el viento se lo lleve.' }, visita: ['viento'], raiz: 'rizoma',
+    meses: { flor: [6, 7, 8], fruto: [8, 9, 10, 11, 12] }, calendario: 'norte de México, aproximado',
+    saber: ['Sus tallos subterráneos se enredan y sujetan el suelo de la orilla.', 'Parientes suyas ayudan a limpiar aguas sucias en humedales construidos para eso.'], pregunta: ['¿Por qué el tule no necesita flores de colores?', 'Porque su polen viaja con el viento, no con animales.'],
+  },
+  {
+    id: 'lobelia', nombre: 'Cardenal de agua', cientifico: 'Lobelia cardinalis', familia: 'Campanulaceae', linaje: 'eudicotiledoneas', col: 'lago', porte: 'Hierba', origen: 'De Canadá a Colombia', altura: 'De 60 cm a 1.8 m', vida: 'Perenne',
+    gancho: 'Una flor a la medida del colibrí',
+    texto: 'Enciende de rojo la orilla de arroyos y manantiales. Su tubo es largo y angosto, como el pico de un colibrí. Los lóbulos de abajo cuelgan, así que una abeja no tiene dónde pararse. Mientras el colibrí bebe en el aire, los estambres le empolvan la cabeza. Su nombre recuerda el rojo de los cardenales de la Iglesia.',
+    hoja: 'Alargada, de hasta 20 centímetros, con dientitos en el borde.', flor: { formula: 'K(5) C(5) A(5) G(2)', texto: 'Dos lóbulos arriba, como alas, y tres abajo. Los estambres forman un tubo rojo con la punta gris.', modelo: 'lobelia' }, fruto: { tipo: 'Cápsula', modelo: 'lobelia', texto: 'Guarda muchas semillas diminutas.' }, visita: ['colibri'], raiz: 'fibrosa',
+    meses: { flor: [7, 8, 9, 10], fruto: [9, 10, 11] }, calendario: 'Nuevo México y norte de México', cuidado: 'Es tóxica: tiene alcaloides. Se mira, no se come.',
+    saber: ['A veces nace una planta con flores blancas.'], pregunta: ['¿Por qué esta flor no tiene pista de aterrizaje?', 'Porque la visita el colibrí, que bebe volando.'],
   },
   // ---------- Bosques de México ----------
   {
@@ -95,6 +111,22 @@ export const PLANTAS = [
     hoja: 'Dura y con punta picuda. Todas las nuevas salen juntas, como una corona.', fruto: { tipo: 'Cono', texto: 'La hembra guarda semillas grandes en un cono lanudo. Crudas son venenosas.' }, visita: ['picudo'], raiz: 'pivotante',
     meses: { flor: [], fruto: [9, 10, 11, 12] }, calendario: 'oriente de México', cuidado: 'Está protegida por la ley y sus semillas son tóxicas.',
     saber: ['México es uno de los países con más especies de cícadas.', 'Su polen lo llevan escarabajos picudos.'], pregunta: ['¿Cómo sabes que no es una palmera?', 'Hace conos, no flores ni cocos.'],
+  },
+  {
+    id: 'liquidambar', nombre: 'Liquidámbar', cientifico: 'Liquidambar styraciflua', familia: 'Altingiaceae', linaje: 'eudicotiledoneas', col: 'bosque', porte: 'Árbol', origen: 'Del este de Estados Unidos a Nicaragua', altura: 'De 20 a 35 m', vida: 'Perenne',
+    gancho: 'El otoño del bosque de niebla',
+    texto: 'Es uno de los árboles que forman el bosque de niebla mexicano, de Nuevo León a Chiapas. En otoño sus hojas se ponen anaranjadas, rojas y moradas en el mismo árbol. Si le haces un corte, suelta una resina dorada y olorosa: de ahí su nombre, ámbar líquido. Esa resina se ha usado como incienso y para hacer chicle.',
+    hoja: 'Una estrella de cinco puntas. Huele rico al aplastarla.', flor: { formula: '♂ A∞ · ♀ G(2)', texto: 'Sin pétalos. Las masculinas van en racimos parados y las femeninas en bolitas que cuelgan.', modelo: 'liquidambar' }, fruto: { tipo: 'Cápsulas en bola', modelo: 'liquidambar', texto: 'Una bola con picos de hasta 4 centímetros. Junta de 20 a 50 cápsulas; cada una suelta semillas con ala.' }, visita: ['viento'], raiz: 'extendida',
+    meses: { flor: [3, 4, 5], fruto: [11, 12, 1], otono: [11, 12], sinHoja: [1, 2] }, calendario: 'montañas del este de México, aproximado',
+    saber: ['En náhuatl se llama ocotzocuáhuitl.'], pregunta: ['¿De dónde viene su nombre?', 'De su resina dorada y olorosa, que parece ámbar líquido.'],
+  },
+  {
+    id: 'madrono', nombre: 'Madroño', cientifico: 'Arbutus xalapensis', familia: 'Ericaceae', linaje: 'eudicotiledoneas', col: 'bosque', porte: 'Árbol', origen: 'Del sur de Estados Unidos a Centroamérica', altura: 'De 5 a 25 m', vida: 'Perenne',
+    gancho: 'El árbol que cambia de piel',
+    texto: 'Su corteza roja se desprende en hojas delgadas, como papel, y debajo aparece otra piel, lisa y clara. Crece entre encinos y pinos, en montañas de casi todo México. Florece en invierno, cuando muy pocas plantas lo hacen. Pertenece a la misma familia que el arándano.',
+    hoja: 'Gruesa y brillante. No se cae en invierno.', flor: { formula: 'K5 C(5) A10 G(5)', texto: 'Una campanita blanca o rosada de menos de un centímetro, con la boca muy cerrada.', modelo: 'madrono' }, fruto: { tipo: 'Baya', modelo: 'madrono', texto: 'Roja y rugosa, de un centímetro, con muchas semillas chiquitas. La comen muchas aves.' }, visita: ['abeja', 'colibri'], raiz: 'extendida',
+    meses: { flor: [11, 12, 1, 2], fruto: [1, 2, 3, 4] }, calendario: 'sur de México; en el norte florece de marzo a mayo',
+    saber: ['La especie lleva el nombre de Xalapa, Veracruz.'], pregunta: ['¿Cómo reconoces un madroño sin ver sus flores?', 'Por su corteza roja, que se pela en hojas delgadas como papel.'],
   },
   // ---------- Selva y trópico ----------
   {
@@ -193,6 +225,22 @@ export const PLANTAS = [
     meses: { flor: [3, 4, 5, 6, 7, 8, 9, 10, 11], fruto: [] }, calendario: MX,
     saber: ['También se le conoce como obelisco o cayena.'], pregunta: ['¿Qué tienen en común el hibisco, el cacao y la ceiba?', 'Son de la misma familia: las malváceas.'],
   },
+  {
+    id: 'cafe', nombre: 'Cafeto', cientifico: 'Coffea arabica', familia: 'Rubiaceae', linaje: 'eudicotiledoneas', col: 'selva', porte: 'Arbusto', origen: 'Etiopía', altura: 'Hasta 12 m silvestre; en cultivo se poda', vida: 'Varias décadas',
+    gancho: 'El café es una semilla',
+    texto: 'Cada cereza roja guarda dos semillas pegadas por su lado plano: esos son los granos de café. Se secan y se tuestan, y hasta entonces huelen a café. Vino de África y llegó a México por Veracruz, a finales del siglo dieciocho. Las flores esperan una buena lluvia y abren casi todas juntas, como si hubiera nevado.',
+    hoja: 'Oscura y brillante, con el borde ondulado. Salen de dos en dos.', flor: { formula: 'K(5) C(5) A5 G(2)', texto: 'Blanca, de cinco puntas. Dura unos tres días.', modelo: 'cafe' }, fruto: { tipo: 'Drupa', modelo: 'cafe', texto: 'Le dicen cereza. Bajo la pulpa dulce hay una cáscara delgada, el pergamino, y dentro el grano.' }, visita: ['sola', 'abeja'], raiz: 'pivotante', come: 'semilla',
+    meses: { flor: [3, 4, 5], fruto: [10, 11, 12, 1, 2] }, calendario: 'Veracruz, aproximado',
+    saber: ['Una flor de esta especie puede dar fruto con su propio polen.'], pregunta: ['¿Qué parte de la planta mueles para hacer café?', 'La semilla.'],
+  },
+  {
+    id: 'vainilla', nombre: 'Vainilla', cientifico: 'Vanilla planifolia', familia: 'Orchidaceae', linaje: 'monocotiledoneas', col: 'selva', porte: 'Orquídea trepadora', origen: 'De México a Panamá', altura: 'Trepa por los árboles', vida: 'Perenne',
+    gancho: 'El sabor sale de una orquídea',
+    texto: 'Trepa por los troncos agarrada con raíces cortas. Los totonacas de Veracruz ya la producían y se la entregaban a los mexicas, que la llamaban tlilxóchitl. Cada flor dura unas horas. Fuera de México casi no daba fruto, hasta que en 1841 Edmond Albius, un niño esclavizado de doce años, encontró cómo polinizarla a mano. Así se hace todavía.',
+    hoja: 'Gruesa y jugosa, de hasta 22 centímetros.', flor: { formula: 'P3+3 [A1 G(3)]', texto: 'Verde amarillenta. Un pétalo enrollado, el labelo, forma un tubo.', modelo: 'vainilla' }, fruto: { tipo: 'Cápsula', modelo: 'vainilla', texto: 'Verde y sin olor. Tarda de ocho a nueve meses en madurar. Después se cura con calor y paciencia, y aparece el aroma.' }, visita: ['abeja'], raiz: 'aereas', come: 'fruto',
+    meses: { flor: [4, 5], fruto: [6, 7, 8, 9, 10, 11, 12, 1, 2] }, calendario: 'Veracruz, aproximado',
+    saber: ['Los puntitos negros del helado de vainilla natural son sus semillas.'], pregunta: ['¿Por qué se poliniza a mano?', 'Porque la flor dura unas horas y casi ningún animal la poliniza.'],
+  },
   // ---------- Desierto ----------
   {
     id: 'saguaro', nombre: 'Saguaro', cientifico: 'Carnegiea gigantea', familia: 'Cactaceae', linaje: 'eudicotiledoneas', col: 'desierto', porte: 'Cactus', origen: 'Desierto de Sonora: Sonora, Arizona y California', altura: 'De 10 a 15 m', vida: 'De 150 a 200 años',
@@ -225,6 +273,22 @@ export const PLANTAS = [
     hoja: 'La penca guarda agua y termina en una púa. En otra época la púa y su fibra servían de aguja e hilo.', flor: { formula: 'P(3+3) A6 G(3)', texto: 'Amarillas y llenas de néctar, abren al anochecer.' }, fruto: { tipo: 'Cápsula', texto: 'Se abre en tres y suelta semillas negras y planas.' }, visita: ['murcielago'], raiz: 'superficial', come: 'jugo',
     meses: { flor: [4, 5, 6, 7, 8], fruto: [8, 9, 10] }, calendario: MX,
     saber: ['México tiene cerca de tres cuartas partes de las especies de agave del mundo.'], pregunta: ['¿Qué le pasa al maguey después de florecer?', 'Da semillas y muere; quedan sus hijuelos alrededor.'],
+  },
+  {
+    id: 'ocotillo', nombre: 'Ocotillo', cientifico: 'Fouquieria splendens', familia: 'Fouquieriaceae', linaje: 'eudicotiledoneas', col: 'desierto', porte: 'Arbusto', origen: 'Suroeste de Estados Unidos y norte de México', altura: 'De 3 a 4.6 m', vida: 'Más de 60 años',
+    gancho: 'Parece seco, pero está esperando',
+    texto: 'Pasa meses como un manojo de varas espinosas. Llueve, y en pocos días se cubre de hojitas verdes. Cuando la tierra se seca, las suelta. No es un cactus: está más cerca del té y del arándano. Si clavas sus varas en fila, echan raíces y tienes una cerca viva.',
+    hoja: 'Chiquita, de 2 a 4 centímetros. El tallito de las primeras hojas se endurece y se vuelve espina.', flor: { formula: 'K5 C(5) A∞ G(3)', texto: 'Un tubito rojo con los estambres de fuera. Salen en racimos en la punta de cada vara.', modelo: 'ocotillo' }, fruto: { tipo: 'Cápsula', modelo: 'ocotillo', texto: 'Se seca, se abre en tres y suelta semillas planas con ala.' }, visita: ['colibri', 'abeja'], raiz: 'superficial',
+    meses: { flor: [3, 4, 5, 6], fruto: [5, 6], sinHoja: [11, 12, 1, 2, 3, 4, 5, 6] }, calendario: 'desiertos del norte, aproximado; las hojas dependen de la lluvia',
+    saber: ['Puede tener más de 40 varas.'], pregunta: ['¿Qué hace el ocotillo cuando llueve?', 'Saca hojas nuevas en pocos días.'],
+  },
+  {
+    id: 'sabila', nombre: 'Sábila', cientifico: 'Aloe vera', familia: 'Asphodelaceae', linaje: 'monocotiledoneas', col: 'desierto', porte: 'Roseta', origen: 'Omán, en la península arábiga', altura: 'La espiga de flores llega a 1 m', vida: 'Perenne',
+    gancho: 'Llegó de Arabia y se quedó en las macetas',
+    texto: 'Se parece al maguey, pero son de familias distintas. Las dos resolvieron la sequía igual: hojas gruesas, en roseta, que guardan agua. Cuando dos seres distintos llegan a la misma forma se llama evolución convergente. Tarda tres o cuatro años en florecer y entonces levanta una espiga de campanas amarillas.',
+    hoja: 'Por dentro lleva un gel transparente: 99 de cada 100 partes son agua. Su orilla tiene dientitos.', flor: { formula: 'P(3+3) A6 G(3)', texto: 'Un tubo amarillo que cuelga, con los estambres asomados.', modelo: 'sabila' }, fruto: { tipo: 'Cápsula', modelo: 'sabila', texto: 'De unos 2 centímetros, con semillas aladas.' }, visita: ['colibri'], raiz: 'superficial',
+    meses: { flor: [1, 2, 3, 4], fruto: [] }, calendario: 'centro de México, aproximado', cuidado: 'El jugo amarillo que sale junto a la cáscara se llama acíbar. Es muy amargo y puede hacer daño si se come.',
+    saber: ['Su tallo es tan corto que casi no se ve.'], pregunta: ['¿En qué se parecen la sábila y el maguey?', 'En sus hojas gruesas en roseta. Cada uno llegó a esa forma por su lado.'],
   },
   // ---------- Árboles en flor ----------
   {
@@ -266,6 +330,22 @@ export const PLANTAS = [
     hoja: 'En forma de corazón alargado, con espinas curvas junto al tallo.', flor: { formula: 'P(5) A8 G1', texto: 'Tres flores, cada una pegada a su bráctea.', modelo: 'bugambilia' }, fruto: { tipo: 'Aquenio', texto: 'Seco y pequeño. La bráctea le sirve de ala.' }, visita: ['colibri', 'abeja'], raiz: 'extendida',
     meses: { flor: [1, 2, 3, 4, 5, 6, 10, 11, 12], fruto: [] }, calendario: MX,
     saber: ['Florece más cuando le falta un poco de agua.'], pregunta: ['¿Dónde está la flor de la bugambilia?', 'En el centro: es el tubito blanco. Lo de color son hojas.'],
+  },
+  {
+    id: 'cazahuate', nombre: 'Cazahuate', cientifico: 'Ipomoea murucoides', familia: 'Convolvulaceae', linaje: 'eudicotiledoneas', col: 'flor', porte: 'Árbol', origen: 'Del occidente de México a Guatemala', altura: 'Hasta 8 m', vida: 'Perenne',
+    gancho: 'La campanilla que se hizo árbol',
+    texto: 'Es pariente del camote y de las campanillas que trepan por las bardas, pero creció hasta volverse árbol. Llega el otoño, se acaban las lluvias y los cerros se pintan de blanco con sus flores. Abren al anochecer. Los murciélagos son los primeros en visitarlas; de día llegan colibríes, abejas y escarabajos.',
+    hoja: 'Alargada, de 8 a 17 centímetros. Se cae en la temporada seca.', flor: { formula: 'K5 C(5) A5 G(2)', texto: 'Una campana blanca de unos 7 centímetros.', modelo: 'cazahuate' }, fruto: { tipo: 'Cápsula', modelo: 'cazahuate', texto: 'Guarda cuatro semillas con pelos largos y blancos.' }, visita: ['murcielago', 'colibri', 'xilocopa'], raiz: 'extendida',
+    meses: { flor: [10, 11, 12, 1], fruto: [1, 2, 3], sinHoja: [1, 2, 3, 4, 5] }, calendario: 'centro de México, aproximado',
+    saber: ['Una flor no puede fecundarse con su propio polen: necesita que se lo traigan de otro árbol.', 'En su madera crece un hongo que se come.'], pregunta: ['¿Quién visita primero al cazahuate?', 'Los murciélagos, porque sus flores abren al anochecer.'],
+  },
+  {
+    id: 'plumeria', nombre: 'Flor de mayo', cientifico: 'Plumeria rubra', familia: 'Apocynaceae', linaje: 'eudicotiledoneas', col: 'flor', porte: 'Árbol', origen: 'De México a Centroamérica', altura: 'De 5 a 8 m', vida: 'Perenne',
+    gancho: 'Huele a néctar que no tiene',
+    texto: 'También se llama cacalosúchil. Su perfume se hace más fuerte de noche y atrae a las esfinges, unas mariposas nocturnas. Ellas meten la lengua buscando néctar y casi nunca encuentran. Mientras prueban de flor en flor, llevan el polen. En los meses fríos pierde las hojas y quedan sus ramas gruesas, como dedos.',
+    hoja: 'Grande, juntas en la punta de cada rama. Un nervio corre pegado a la orilla.', flor: { formula: 'K(5) C(5) A5 G2', texto: 'Cinco pétalos torcidos como un rehilete. Pueden ser blancos, amarillos, rosas o rojos.', modelo: 'plumeria' }, fruto: { tipo: 'Dos folículos', modelo: 'plumeria', texto: 'Vainas de 25 a 30 centímetros, con muchas semillas aladas.' }, visita: ['esfinge'], raiz: 'extendida',
+    meses: { flor: [5, 6, 7, 8], fruto: [], sinHoja: [12, 1, 2, 3] }, calendario: 'trópico de México, aproximado', cuidado: 'Su látex blanco irrita la piel.',
+    saber: ['La plantaron en templos y cementerios de muchos países de Asia, pero es americana.'], pregunta: ['¿Cómo engaña a las esfinges?', 'Con su perfume: parece prometer néctar, pero casi no tiene.'],
   },
   // ---------- Árboles del mundo ----------
   {
@@ -315,6 +395,22 @@ export const PLANTAS = [
     hoja: 'Como una mano de cinco a siete dedos. Se come como verdura.', flor: { formula: 'K(5) C5 A(∞) G(∞)', texto: 'Blanca y del tamaño de una mano. Cuelga y dura una noche.' }, fruto: { tipo: 'Cápsula leñosa', texto: 'Su pulpa seca es ácida y tiene mucha vitamina C.' }, visita: ['murcielago'], raiz: 'extendida', come: 'fruto',
     meses: { flor: [5, 6, 7, 8], fruto: [11, 12, 1, 2], sinHoja: [12, 1, 2, 3, 4] }, calendario: 'África occidental',
     saber: ['Es pariente de la ceiba y del cacao.'], pregunta: ['¿Para qué le sirve un tronco tan gordo?', 'Para guardar agua y aguantar la temporada seca.'],
+  },
+  {
+    id: 'camelia', nombre: 'Camelia', cientifico: 'Camellia japonica', familia: 'Theaceae', linaje: 'eudicotiledoneas', col: 'mundo', porte: 'Árbol', origen: 'China, Corea y Japón', altura: 'De 1.5 a 6 m; rara vez 11 m', vida: 'Perenne',
+    gancho: 'Florece con frío',
+    texto: 'Abre en pleno invierno, cuando casi no hay insectos. Por eso confía en un pájaro: el anteojitos japonés, un ave verde con un anillo blanco en el ojo. Es prima de la planta del té. En los jardines hay miles de variedades con muchos pétalos; esta es la silvestre, que tiene de cinco a siete.',
+    hoja: 'Dura, oscura y brillante, como encerada. No se cae.', flor: { formula: 'K5 C5 A(∞) G(3)', texto: 'De 6 a 10 centímetros. Sus muchos estambres se unen abajo en un anillo.', modelo: 'camelia' }, fruto: { tipo: 'Cápsula', modelo: 'camelia', texto: 'Redonda y dura como madera. Se abre y suelta una o dos semillas por cámara.' }, visita: ['anteojitos'], raiz: 'extendida',
+    meses: { flor: [1, 2, 3], fruto: [9, 10] }, calendario: 'China y Japón',
+    saber: ['El té sale de las hojas de otra especie de su mismo género, Camellia sinensis.'], pregunta: ['¿Por qué le conviene que la visite un pájaro?', 'Porque florece en invierno, cuando casi no hay insectos.'],
+  },
+  {
+    id: 'bambu', nombre: 'Bambú moso', cientifico: 'Phyllostachys edulis', familia: 'Poaceae', linaje: 'monocotiledoneas', col: 'mundo', porte: 'Pasto gigante', origen: 'China y Taiwán', altura: 'Hasta 28 m', vida: 'Perenne',
+    gancho: 'Un pasto tan alto como un edificio de nueve pisos',
+    texto: 'Es de la familia del maíz y del pasto. Se ha medido una vara que creció 119 centímetros en un solo día. Cada vara sale de la tierra con el grosor que tendrá siempre: ya no engorda. Todas nacen de tallos que avanzan bajo el suelo. Florece más o menos cada medio siglo.',
+    hoja: 'Chiquita y angosta, en ramitas que salen de los nudos.', fruto: { tipo: 'Cariópside', modelo: 'bambu', texto: 'Un grano parecido al del arroz. Casi nunca se ve, porque casi nunca florece.' }, visita: ['viento'], raiz: 'rizoma', come: 'tallo',
+    meses: { flor: [], fruto: [] }, calendario: 'China',
+    saber: ['Sus brotes tiernos se comen.', 'De su fibra se hace una tela, el rayón.'], pregunta: ['¿Es un árbol?', 'No. Es un pasto: no tiene madera con anillos ni engorda con los años.'],
   },
   // ---------- Jardín de flores ----------
   {
@@ -396,6 +492,22 @@ export const PLANTAS = [
     hoja: 'Las rojas son brácteas: hojas con otro trabajo.', flor: { formula: '♂ A1 · ♀ G(3)', texto: 'Cada botón amarillo se llama ciatio y guarda varias flores diminutas.', modelo: 'nochebuena' }, fruto: { tipo: 'Cápsula', texto: 'De tres partes.' }, visita: ['colibri', 'abeja'], raiz: 'extendida',
     meses: { flor: [11, 12, 1, 2], fruto: [2, 3] }, calendario: MX, cuidado: 'Su leche blanca irrita la piel y los ojos.',
     saber: ['Si le dejas la luz prendida por la noche, no se pone roja.'], pregunta: ['¿Qué le avisa que ya es tiempo de ponerse roja?', 'Las noches largas.'],
+  },
+  {
+    id: 'mirasol', nombre: 'Mirasol', cientifico: 'Cosmos bipinnatus', familia: 'Asteraceae', linaje: 'eudicotiledoneas', col: 'flores', porte: 'Hierba', origen: 'México', altura: 'De 60 cm a 2 m', vida: 'Un año',
+    gancho: 'Pinta de rosa los campos al final de las lluvias',
+    texto: 'Crece silvestre en el centro de México. A finales de septiembre hay campos enteros de color rosa en Querétaro y el Estado de México. Hoy se siembra en jardines de todo el mundo con el nombre de cosmos. Lo que parece una flor es un ramo: ocho lengüetas alrededor de muchas florecitas amarillas.',
+    hoja: 'Partida en hilos muy finos.', flor: { formula: 'C(5) A(5) G(2)', texto: 'De 5 a 7 centímetros. Rosa, morada o blanca.', modelo: 'mirasol' }, fruto: { tipo: 'Aquenio', modelo: 'mirasol', texto: 'Una aguja negra. Cada una guarda una semilla.' }, visita: ['abeja', 'mariposa'], raiz: 'fibrosa',
+    meses: { flor: [8, 9, 10, 11], fruto: [10, 11] }, calendario: 'Querétaro y Estado de México',
+    saber: ['Desde que germina tarda de 60 a 90 días en florecer.'], pregunta: ['¿Cuántas flores hay en un mirasol?', 'Muchas: cada lengüeta y cada puntito amarillo es una flor.'],
+  },
+  {
+    id: 'tigridia', nombre: 'Flor de tigre', cientifico: 'Tigridia pavonia', familia: 'Iridaceae', linaje: 'monocotiledoneas', col: 'flores', porte: 'Hierba con bulbo', origen: 'De México a Honduras', altura: 'Unos 50 cm', vida: 'El bulbo rebrota cada año',
+    gancho: 'La flor del jaguar',
+    texto: 'En náhuatl se llama oceloxóchitl, flor de jaguar, por las manchas del centro. Abre temprano y se cierra antes de que anochezca. Al otro día abre otra. Así sigue todo el verano. Su bulbo asado se come desde antes de la Conquista y dicen que sabe a castaña.',
+    hoja: 'Larga y doblada en pliegues, como un abanico cerrado.', flor: { formula: 'P3+3 A(3) G(3)', texto: 'Tres piezas grandes y tres chicas forman una copa manchada. Los estambres se unen en una columna.', modelo: 'tigridia' }, fruto: { tipo: 'Cápsula', modelo: 'tigridia', texto: 'Alargada, con tres cámaras llenas de semillas.' }, visita: [], raiz: 'bulbo', come: 'tallo',
+    meses: { flor: [7, 8, 9], fruto: [9, 10] }, calendario: 'centro de México, aproximado',
+    saber: ['Las hay de muchos colores.', 'Si la siembras de semilla, tarda un año en florecer.'], pregunta: ['¿Cuánto dura abierta cada flor?', 'Menos de un día.'],
   },
   // ---------- Huerto y milpa ----------
   {
@@ -493,6 +605,22 @@ export const PLANTAS = [
     hoja: 'Ovalada, con dientes finos y pelusa por debajo.', flor: { formula: 'K5 C5 A∞ G(5)', texto: 'Rosa por fuera y blanca por dentro.', modelo: 'manzano' }, fruto: { tipo: 'Pomo', modelo: 'manzana', texto: 'Cinco cámaras con semillas.' }, visita: ['abeja'], raiz: 'extendida', come: 'receptáculo',
     meses: { flor: [3, 4], fruto: [7, 8, 9, 10], sinHoja: [12, 1, 2], otono: [11] }, calendario: 'Chihuahua y Puebla',
     saber: ['Una manzana se oscurece porque su pulpa reacciona con el aire.'], pregunta: ['¿Qué aparece si cortas una manzana a lo ancho?', 'Una estrella de cinco puntas con las semillas.'],
+  },
+  {
+    id: 'amaranto', nombre: 'Amaranto', cientifico: 'Amaranthus hypochondriacus', familia: 'Amaranthaceae', linaje: 'eudicotiledoneas', col: 'huerto', porte: 'Hierba', origen: 'México', altura: 'De 30 cm a 2.5 m', vida: 'Un año',
+    gancho: 'La semilla de las alegrías',
+    texto: 'En náhuatl es huauhtli. Los mexicas lo recibían como tributo, junto con el maíz, y lo usaban en sus ceremonias; por eso los españoles prohibieron sembrarlo. No lo lograron. En Tulyehualco, al sur de la Ciudad de México, lo siguen sembrando. Las semillas se revientan con calor y con miel se hacen las alegrías.',
+    hoja: 'Ovalada, con pecíolo largo. Las tiernas se comen como quelite.', flor: { formula: '♂ P5 A5 · ♀ P5 G(3)', texto: 'Diminutas, en espigas rojas, moradas, doradas o verdes. Las hay masculinas y femeninas en la misma planta.', modelo: 'amaranto' }, fruto: { tipo: 'Pixidio', modelo: 'amaranto', texto: 'Una cajita con tapa de 2 milímetros. Se abre y suelta una sola semilla.' }, visita: ['viento'], raiz: 'pivotante', come: 'semilla',
+    meses: { flor: [8, 9, 10], fruto: [10, 11, 12] }, calendario: 'Tulyehualco, Ciudad de México',
+    saber: ['Su semilla mide poco más de un milímetro.'], pregunta: ['¿Qué dulce mexicano se hace con amaranto?', 'La alegría.'],
+  },
+  {
+    id: 'tejocote', nombre: 'Tejocote', cientifico: 'Crataegus mexicana', familia: 'Rosaceae', linaje: 'eudicotiledoneas', col: 'huerto', porte: 'Árbol', origen: 'De México a Centroamérica', altura: 'Hasta 10 m', vida: 'Varias décadas',
+    gancho: 'El sabor del ponche',
+    texto: 'Su nombre viene del náhuatl texócotl, fruta de piedra, por lo duro de su semilla. Es pariente de la manzana y del rosal. Se cosecha de octubre a diciembre, justo a tiempo para las ofrendas, las piñatas y el ponche. Casi todo el que se vende en México se cultiva en Puebla.',
+    hoja: 'Con dientitos en la orilla, de 4 a 8 centímetros. Entre las ramas hay espinas.', flor: { formula: 'K5 C5 A∞ G(5)', texto: 'Blanca, de cinco pétalos, como la del manzano.', modelo: 'tejocote' }, fruto: { tipo: 'Pomo', modelo: 'tejocote', texto: 'Una manzanita amarilla de 1 a 2 centímetros, con mucha pectina: la sustancia que cuaja las mermeladas.' }, visita: ['abeja'], raiz: 'extendida', come: 'receptáculo',
+    meses: { flor: [2, 3], fruto: [10, 11, 12] }, calendario: 'Puebla',
+    saber: ['Un tejocote pesa pocos gramos, pero lleva varias semillas duras.'], pregunta: ['¿Qué quiere decir su nombre?', 'Fruta de piedra.'],
   },
 ]
 export const PLANTA = Object.fromEntries(PLANTAS.map((p) => [p.id, ((p.modelo ??= p.id), p)]))

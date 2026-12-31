@@ -14,6 +14,7 @@ import { terreno } from './vivo/terreno.js'
 import { suelo } from './vivo/suelo.js'
 import { agua } from './vivo/agua.js'
 import { paseo } from './vivo/camara.js'
+import { noche } from './vivo/noche.js'
 import { ritmo } from './vivo/ritmo.js'
 const { min, max, hypot, exp, sin, abs, PI } = Math, limita = T.MathUtils.clamp, mezcla = T.MathUtils.lerp, ss = T.MathUtils.smoothstep
 export const forma = (id) => JARDIN[id] || ESPECIES[id] || ANTIGUAS[id]
@@ -26,12 +27,14 @@ const CALIDAD = [
 ]
 // Color de una planta vista de muy lejos: hojas más lo que tenga en flor.
 const lineal = (l) => { const c = l.map((x) => new T.Color(x)); return [0, 1, 2].map((i) => c.reduce((s, x) => s + x.toArray()[i], 0) / c.length) }
-const HOJA = { cempasuchil: '#4f7a35', girasol: '#5d8a3c', tulipan: '#7d9c6d', amapola: '#6f8d58', lavanda: '#8b9c7f', dalia: '#4c7436', lirio: '#5f8a3f', rosa: '#4a7038', nochebuena: '#3f6b33', maiz: '#6d9440', frijol: '#5b8a3a', calabaza: '#5a8437', chile: '#4d8036', jitomate: '#56803b', papa: '#527c3a', zanahoria: '#639343', fresa: '#4f8338', alcatraz: '#3f7336', paraiso: '#4f7d49', pina: '#7f9468', orquidea: '#5b8746' }
-const FLOR = { cempasuchil: '#f28a10', girasol: '#f7bd18', tulipan: '#f0955a', amapola: '#e8351f', lavanda: '#8a72cf', dalia: '#d63f86', lirio: '#f2a7bd', rosa: '#e05a78', nochebuena: '#d41f2c', alcatraz: '#f6f3e6', paraiso: '#f08a24' }
+const HOJA = { cempasuchil: '#4f7a35', girasol: '#5d8a3c', tulipan: '#7d9c6d', amapola: '#6f8d58', lavanda: '#8b9c7f', dalia: '#4c7436', lirio: '#5f8a3f', rosa: '#4a7038', nochebuena: '#3f6b33', maiz: '#6d9440', frijol: '#5b8a3a', calabaza: '#5a8437', chile: '#4d8036', jitomate: '#56803b', papa: '#527c3a', zanahoria: '#639343', fresa: '#4f8338', alcatraz: '#3f7336', paraiso: '#4f7d49', pina: '#7f9468', orquidea: '#5b8746', mirasol: '#5f8f42', tigridia: '#648f42', amaranto: '#5f7d3c', lobelia: '#4c7a36', tule: '#6f9646', sabila: '#7c9c78' }
+const FLOR = { cempasuchil: '#f28a10', girasol: '#f7bd18', tulipan: '#f0955a', amapola: '#e8351f', lavanda: '#8a72cf', dalia: '#d63f86', lirio: '#f2a7bd', rosa: '#e05a78', nochebuena: '#d41f2c', alcatraz: '#f6f3e6', paraiso: '#f08a24', mirasol: '#e07fc0', tigridia: '#ea5a26', amaranto: '#b8275a', lobelia: '#d3202a' }
 const respira = () => new Promise((r) => setTimeout(r))
+// La luna sale baja, detrás del estanque: cabe en la misma mirada que el agua.
+const LUNA = [-0.45, 0.32, 0.5], AZ_LUNA = Math.atan2(0.45, -0.5)
 export function parque({ R, foto, lienzo, nivel = 2, calma = false, avisa = () => {}, alTocar = () => {} }) {
   const q = CALIDAD[nivel], S = new T.Scene(), D = dia(S, R, { sombra: q.sombra })
-  let G = null, A = null, B = null, t = 0, sel = null, marca = 0, anillo = null, velo = 1, veloM = 1, dorado = 0, hora = 10.4
+  let G = null, A = null, B = null, N = null, fuga = 5, t = 0, sel = null, marca = 0, anillo = null, velo = 1, veloM = 1, dorado = 0, hora = 10.4
   // mes: el que se ve; meta: hacia dónde va; brota: ola de crecimiento con la que nace el jardín.
   let mes = 3.45, meta = 3.45, brota = 0, creciendo = true, listo = false, cambio = 0, pendiente = 0
   const grupos = new Map(), troncos = new Map(), plano = { L: null, camino: () => 0 }
@@ -48,12 +51,13 @@ export function parque({ R, foto, lienzo, nivel = 2, calma = false, avisa = () =
     const total = 7 + orden.length, da = async () => { progreso(++k / total); await respira() }
     const suelos = []
     for (const [n, o] of [['pasto', { seco: 0.03, col: ['#43602a', '#6a8b3c', '#93ad54'] }], ['hojarasca', {}], ['grava', { col: ['#8f8064', '#cdbd9c'], base: ['#6e604a', '#a08e70', '#bcab8a'] }], ['barro', { col: ['#2b1f16', '#4c382a', '#634d3a'], piedras: 160 }]]) { suelos.push(suelo(R, n, o, q.suelo)); await da() }
-    D.pon({ hora, azimut: -38, era: 1, agua: 0, dorado })
+    D.pon({ hora, azimut: -38, era: 1, agua: 0, dorado, luna: LUNA })
     S.environmentIntensity = 2.1
     G = terreno(R, { lado: LADO, semilla: 17, ondula: 7, menudo: 1.4, borde: 30, bulto: 0.1, vega: 5.5, hondo: 1.7, lagos: [{ x: 0, z: 0, r: LAGO / 0.62, n: 1 }], plano: [{ x: 0, z: 0, r: 122, y: 1.12 }], tintes: PETALOS.map((p) => ({ x: p.x, z: p.z, r: 26, c: p.tinte })), dibujo: dib.lienzo, sotobosque: 0.12, verdor: [0.05, 0.075, 0.025, 0], escala: [3.4, 4, 3, 4] }, { suelos, malla: q.malla, mapa: 512 })
     S.add(G.malla)
     A = agua(G, D)
     S.add(A)
+    N = noche(S, G, { luciernagas: [160, 320, 520][nivel], neblina: 1 })
     B = bosque(S, R, { px: q.retrato })
     await da()
     for (const id of orden) {
@@ -198,6 +202,9 @@ export function parque({ R, foto, lienzo, nivel = 2, calma = false, avisa = () =
     if (!creciendo && sombraA < 1) D.lejana = sombraA = min(1, sombraA + h * 0.7)
     cam.actualiza(h)
     prepara(h)
+    // En los bosques de México las luciérnagas salen con las lluvias, de junio a agosto.
+    N.actualiza(cam.modo === 'pie' ? cam.pie : cam.actual, clima.noche.value, lienzo.height, ss(mes, 4.8, 5.4) * (1 - ss(mes, 7.6, 8.2)))
+    estrella(h)
     const lj = cam.modo === 'pie' ? 0 : a.d
     S.fog.near = 95 + lj * 0.95
     S.fog.far = 430 + lj * 1.7
@@ -219,6 +226,24 @@ export function parque({ R, foto, lienzo, nivel = 2, calma = false, avisa = () =
     foto.mAO.uniforms.radio.value = 0.8
     foto.pinta(S, cam.C, { abre: sel && nivel && !rit.ligero ? cerca * 0.3 : 0, oclusion: !rit.ligero && (nivel || a.d < 60) ? 1 : 0 })
     return true
+  }
+  // ---------- El cielo ----------
+  // A pie, solo se levanta la cabeza. Desde arriba, se baja a la orilla del estanque, hacia donde sale la luna.
+  function cielo() {
+    if (cam.modo === 'pie') return cam.voltea(AZ_LUNA, 0.36)
+    const d = LAGO * 1.5 + 12
+    sel = null
+    cam.suelta()
+    cam.vuela({ x: 0, z: 0, d, az: AZ_LUNA, inc: cam.haciaArriba(d, 0.4), cerca: 8 }, 3)
+  }
+  // De noche cae una estrella fugaz de vez en cuando, cerca de donde se mira. Con movimiento reducido no hay.
+  const fz = D.bov.u.fugaz.value
+  function estrella(dt) {
+    if (calma || clima.noche.value < 0.7) return void (fz.w = 0)
+    if (fz.w <= 0 && (fuga -= dt) > 0) return
+    if (fuga <= 0) { fuga = 8 + Math.random() * 14; fz.set((cam.modo === 'pie' ? cam.pie.az : cam.actual.az) + Math.PI + (Math.random() - 0.5) * 0.9, 0.3 + Math.random() * 0.35, 0, 0.001) }
+    fz.z += dt * 1.25
+    fz.w = fz.z >= 1 ? 0 : max(0.001, sin(fz.z * Math.PI))
   }
   // ---------- Tocar y elegir ----------
   // Medidas de la planta ya crecida: así la cámara no se pega al suelo cuando apenas es un brote.
@@ -300,6 +325,7 @@ export function parque({ R, foto, lienzo, nivel = 2, calma = false, avisa = () =
     // Mover el mes: directo si se arrastra, con recorrido si se salta de un mes a otro.
     pon(m, ya) { meta = vuelta(m); if (ya || calma) { mes = vuelta(meta - 0.002) } },
     termina() { if (creciendo) termina() },
+    cielo,
     altura: (x, z) => G.altura(x, z),
     async hora(h, d = 0) { hora = h; dorado = d; if (!listo) return; veloM = 0.9; await new Promise((r) => setTimeout(r, calma ? 0 : 420)); D.pon({ hora: h, dorado: d }); sombra(); veloM = 0 },
     // Velo de color papel para entrar y salir: «velo» llega poco a poco, «tapa» de inmediato.

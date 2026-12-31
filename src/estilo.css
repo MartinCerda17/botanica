@@ -56,6 +56,13 @@ svg { flex: none }
 
 /* Mandos */
 #mando { position: absolute; right: var(--margen); top: calc(var(--cabeza) + (100% - var(--cabeza) - var(--muelle)) / 2); translate: 0 -50%; display: grid; gap: 9px }
+#giro { position: absolute; left: var(--margen); bottom: calc(var(--muelle) + 16px); width: 118px; height: 118px; border-radius: 50%; background: #fffdf5f2; border: 1px solid #1c392b1f; box-shadow: 0 10px 40px #0f251a2e; pointer-events: auto; touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; --az: 0rad }
+#giro.activo { cursor: grabbing }
+#giro .flecha { position: absolute; width: 40px; height: 40px; padding: 0; display: grid; place-items: center; border-radius: 50%; transition: background .2s }
+#giro .flecha:hover { background: #1c392b14 } #giro .flecha:active { background: #1c392b; color: #fffdf5 }
+#giro .arriba { left: 38px; top: 0 } #giro .derecha { right: 0; top: 38px } #giro .abajo { left: 38px; bottom: 0 } #giro .izquierda { left: 0; top: 38px }
+#giro .aguja { position: absolute; inset: 39px; padding: 0; border-radius: 50%; background: #1c392b12 }
+#giro .aguja i { position: absolute; left: 50%; top: 50%; width: 8px; height: 28px; margin: -14px 0 0 -4px; rotate: var(--az); background: linear-gradient(#d2553b 50%, #6f8578 50%); clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%) }
 #mando > div { display: grid; padding: 4px; gap: 2px; border-radius: 26px; pointer-events: auto }
 
 /* Muelle: el año y las plantas */
@@ -139,7 +146,7 @@ button.fichita:hover, a.fichita:hover { background: color-mix(in srgb, var(--c) 
 
 #aviso { position: fixed; z-index: 9; left: 0; right: 0; width: max-content; margin-inline: auto; bottom: calc(var(--muelle) + 18px); background: var(--tinta); color: var(--papel); padding: 11px 20px; border-radius: 24px; font-weight: 600; font-size: 14.5px; pointer-events: none; opacity: 0; visibility: hidden; max-width: calc(100vw - 30px); text-align: center }
 #aviso.ve { opacity: 1; visibility: visible }
-.limpio #cabeza, .limpio #donde, .limpio #mando, .limpio #muelle, .limpio #ficha, .limpio #rotulos { display: none }
+.limpio #cabeza, .limpio #donde, .limpio #mando, .limpio #giro, .limpio #muelle, .limpio #ficha, .limpio #rotulos { display: none }
 #vuelve { position: fixed; z-index: 7; left: var(--margen); top: 14px; border: 0 }
 
 /* Entrada: la semilla crece con el avance de la carga */
@@ -190,7 +197,7 @@ button.fichita:hover, a.fichita:hover { background: color-mix(in srgb, var(--c) 
   #cabeza nav button { height: 34px; padding: 0 11px; font-size: 13.5px; flex: 1; justify-content: center }
   #donde { max-width: 78vw; top: calc(var(--cabeza) + 10px) } #donde h1 { font-size: clamp(31px, 9.4vw, 44px); margin: 3px 0 5px } #donde p { font-size: 14.5px }
   #mando { top: auto; bottom: calc(var(--muelle) + 10px); translate: none }
-  #mando .soloAncho { display: none }
+  #mando .soloAncho, #giro { display: none }
   .conFicha #mando, .conFicha #donde { opacity: 0; visibility: hidden }
   #muelle { left: 0; right: 0; bottom: 0; height: var(--muelle); border-radius: 22px 22px 0 0; border-width: 1px 0 0; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); padding-bottom: env(safe-area-inset-bottom) }
   .anio { padding: 7px 14px 4px; border: 0; border-bottom: 1px solid var(--linea) } .floracion { display: none }
@@ -219,7 +226,7 @@ button.fichita:hover, a.fichita:hover { background: color-mix(in srgb, var(--c) 
   #donde h1 { font-size: 27px; margin: 1px 0 } #donde p { display: none }
   #muelle { height: 66px; bottom: 6px } .anio { padding: 4px 14px } .anio .fila { position: absolute; opacity: 0; pointer-events: none } .floracion { height: 14px } .riel { margin: auto 0 }
   .plantas { padding: 4px 0 } .plantas .fila { display: none } .mini { flex-basis: 70px; font-size: 11px }
-  #mando { grid-auto-flow: column; top: calc(var(--cabeza) + 4px); translate: none } #mando > div { grid-auto-flow: column } #mando .soloAncho { display: none }
+  #mando { grid-auto-flow: column; top: calc(var(--cabeza) + 4px); translate: none } #mando > div { grid-auto-flow: column } #mando .soloAncho, #giro { display: none }
   #ficha { top: calc(var(--cabeza) + 2px); bottom: 0; right: 0; height: auto !important; width: min(48vw, 420px); border-radius: 22px 0 0 0; z-index: 7 } .conFicha #mando { opacity: 0; visibility: hidden }
   .enJardin.conFicha:not(.enPagina) #aviso { right: min(48vw, 420px); max-width: calc(100% - min(48vw, 420px) - 24px); bottom: calc(var(--muelle) + 8px) }
 }
