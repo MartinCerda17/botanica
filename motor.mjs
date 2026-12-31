@@ -6,7 +6,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 const aqui = path.dirname(new URL(import.meta.url).pathname), revisa = process.argv[2] === 'revisa'
-const REPARTO = { 'src/vivo': ['Mesozoico', 'MuseoDeMundos'], 'src/comun': ['Mesozoico', 'Meridiano', 'MuseoDeMundos'] }
+const REPARTO = { 'src/vivo': ['Mesozoico', 'MuseoDeMundos'], 'src/comun': ['Mesozoico', 'Meridiano', 'MuseoDeMundos', 'Espacio'] }
 let mal = 0
 for (const [carpeta, salas] of Object.entries(REPARTO)) for (const sala of salas) {
   const de = path.join(aqui, carpeta), a = path.join(aqui, '..', sala, carpeta)
