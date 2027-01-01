@@ -23,6 +23,8 @@ try {
   await p.evaluate(() => history.back()); await espera(900); assert.match(await ve(), /^#/, 'atrás de la clase')
   // Una dirección escrita a mano, y de regreso.
   await p.evaluate(() => { location.hash = '#girasol/flor' }); await lista(); await es('estudio · #girasol/flor', 'escribir una lámina'); await p.evaluate(() => { location.hash = '#herbario' }); await espera(600); assert.match(await ve(), /^herbario/)
+  // Un enlace a un mes enseña el jardín, no la ficha que estaba abierta.
+  await p.evaluate(() => { location.hash = '#girasol/flor' }); await lista(); await espera(600); await p.evaluate(() => { location.hash = '#mes/5' }); await espera(900); await es('#mes/5', 'un mes desde una lámina')
   // Con todo cerrado, se llega a la página anterior sin quedarse atorado.
   let n = 0; while ((await ve()) !== 'antes' && n < 7) { await p.evaluate(() => history.back()).catch(() => {}); await espera(900); n++ }
   assert.equal(await ve(), 'antes'); assert(n <= 5, 'hizo falta regresar ' + n + ' veces')

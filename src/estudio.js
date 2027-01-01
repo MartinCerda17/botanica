@@ -651,6 +651,8 @@ void main(){vec2 p=gl_FragCoord.xy*k;float f=n(p*vec2(.22,.9))*.5+n(p*vec2(.8,.1
     elegido = elegido === k ? -1 : k
     L.elige(elegido)
     for (const b of document.querySelectorAll('.verticilos button')) b.setAttribute('aria-pressed', b.classList.contains('v' + elegido))
+    // Quien toca la flor en un celular no ve la lista: se sube hasta lo que hace esa pieza.
+    document.querySelector('.verticilos [aria-pressed="true"]')?.scrollIntoView({ block: angosto() ? 'start' : 'nearest', behavior: calma ? 'auto' : 'smooth' })
     etiqueta()
     sucio = 2
   }
@@ -698,6 +700,9 @@ void main(){vec2 p=gl_FragCoord.xy*k;float f=n(p*vec2(.22,.9))*.5+n(p*vec2(.8,.1
   function trabajo() {
     const w = 1500, h = 1120, pr = R.getPixelRatio(), z = v.z, c0 = { ...caja }, ve = velo
     if (lam === 'flor' && elegido >= 0) marca(elegido)
+    // En papel siempre va la planta adulta, con todas sus partes. Después, la pantalla queda como estaba.
+    const edad = lam === 'planta' && +$('estudia').querySelector('[data-perilla=vida]').value, joven = edad !== false && edad < 1, crece = (x) => { L.perillas.vida(x); L.paso(9); etiqueta() }
+    if (joven) crece(1)
     if (lam === 'fruto' && L.puede && !L.partido) { ORDEN.parte(); L.paso(9); const q = L.postura(); posa(q, true); etiqueta() }
     velo = 0
     Object.assign(caja, cajaM)
@@ -714,6 +719,7 @@ void main(){vec2 p=gl_FragCoord.xy*k;float f=n(p*vec2(.22,.9))*.5+n(p*vec2(.8,.1
     const l = puntos.map((q, i) => { v3.set(...q.p); if (q.de) q.de.localToWorld(v3); else cuerpo.localToWorld(v3); v3.project(C); const x = (v3.x * 0.5 + 0.5) * w, y = (0.5 - v3.y * 0.5) * h, d = hypot(x - cx, y - cy) || 1; return { i, n: q.n.split(':')[0], x, y, tx: x + ((x - cx) / d) * 74, ty: y + ((y - cy) / d) * 74 } })
     for (let k = 0; k < 8; k++) for (const a of l) for (const b of l) if (a.i < b.i) { const dx = b.tx - a.tx, dy = b.ty - a.ty || 1, d = hypot(dx, dy) || 1; if (d < 78) { const s = (78 - d) / 2 / d; a.tx -= dx * s; a.ty -= dy * s; b.tx += dx * s; b.ty += dy * s } }
     L.ancho = anc
+    if (joven) crece(edad)
     fondo.material.uniforms.c.value.set(...papel)
     R.setPixelRatio(pr)
     v.z = z; velo = ve

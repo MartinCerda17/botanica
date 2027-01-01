@@ -1,16 +1,16 @@
 // De 320 a 1920 px: nada se encima, nada se sale, los botones se alcanzan con el dedo y la página no se recorre de lado.
 import { abre, assert, espera } from './base.mjs'
-const grupos = [[[320, 568], [375, 667], [390, 844]], [[844, 390], [768, 1024], [1024, 768]], [[1280, 720], [1366, 768], [1920, 1080]]]
+const grupos = [[[320, 568], [375, 667], [390, 844]], [[568, 320], [667, 375], [740, 360], [844, 390], [768, 1024], [1024, 768]], [[1280, 720], [1366, 768], [1920, 1080]]]
 const mide = () => {
   const ve = (e) => e && e.offsetWidth && getComputedStyle(e).visibility !== 'hidden' && +getComputedStyle(e).opacity > 0.1, c = (s) => { const e = document.querySelector(s); return ve(e) ? e.getBoundingClientRect() : null }
   const choca = (a, b) => a && b && a.left < b.right - 1 && a.right > b.left + 1 && a.top < b.bottom - 1 && a.bottom > b.top + 1
-  const mal = [['#cabeza .marca', '#cabeza nav'], ['#cabeza nav', '#cabeza .ajustes'], ['#cabeza nav', '#donde'], ['#mando', '#muelle'], ['#mando', '#cabeza .ajustes'], ['#mando', '#ficha'], ['#donde', '#ficha'], ['#donde', '#mando'], ['#aviso', '#mando'], ['#aviso', '#muelle'], ['#lamina', '#cabeza nav'], ['#paso', '#cabeza nav']].filter((q) => choca(...q.map(c)))
-  const w = innerWidth, h = innerHeight, b = [...document.querySelectorAll('#cabeza a,#cabeza button,#mando button,#ficha .tope button,#lamina button,#paso button,#lupa button')].filter((x) => ve(x) && !x.closest('[inert]'))
+  const mal = [['#cabeza .marca', '#cabeza nav'], ['#cabeza nav', '#cabeza .ajustes'], ['#cabeza nav', '#donde'], ['#mando', '#muelle'], ['#mando', '#cabeza .ajustes'], ['#mando', '#cabeza nav'], ['#ficha', '#cabeza nav'], ['#mando', '#ficha'], ['#donde', '#ficha'], ['#donde', '#mando'], ['#aviso', '#mando'], ['#aviso', '#muelle'], ['#irA', '#mando'], ['#irA', '#muelle'], ['#irA', '#cabeza'], ['#lamina', '#cabeza nav'], ['#paso', '#cabeza nav']].filter((q) => choca(...q.map(c)))
+  const w = innerWidth, h = innerHeight, b = [...document.querySelectorAll('#cabeza a,#cabeza button,#donde select,#mando button,#ficha .tope button,#lamina button,#paso button,#lupa button')].filter((x) => ve(x) && !x.closest('[inert]'))
   const fuera = b.filter((x) => { const r = x.getBoundingClientRect(), caja = x.closest('#lamina,#ficha'); return r.left < -1 || r.right > w + 1 || (!caja && (r.top < -1 || r.bottom > h + 1)) }).map((x) => x.dataset.ir || x.textContent.slice(0, 20))
   const tapados = []
   // El blanco real: se toca a 19 px del centro (11 con ratón) y debe responder el mismo botón.
   const m = matchMedia('(pointer: coarse)').matches ? 18.5 : 11, chicos = b.filter((x) => {
-    const r = x.getBoundingClientRect(), X = r.left + r.width / 2, Y = r.top + r.height / 2, da = (a, c) => document.elementFromPoint(X + a, Y + c)?.closest('button,a') === x
+    const r = x.getBoundingClientRect(), X = r.left + r.width / 2, Y = r.top + r.height / 2, da = (a, c) => document.elementFromPoint(X + a, Y + c)?.closest('button,a,select') === x
     // Un botón escondido más abajo en su panel se alcanza al recorrerlo; uno tapado por otra pieza, no.
     if (!da(0, 0)) { const caja = x.closest('#lamina,#ficha')?.getBoundingClientRect(); if (Y > 0 && Y < h && X > 0 && X < w && (!caja || (Y > caja.top && Y < caja.bottom - 40))) tapados.push(x.dataset.ir || x.textContent.slice(0, 20)); return false }
     return ![[0, -m], [0, m], [-m, 0], [m, 0]].every(([a, c]) => da(a, c))

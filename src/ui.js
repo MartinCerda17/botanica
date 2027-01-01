@@ -11,7 +11,11 @@ export const sala = (n, h = '') => (local ? '../../' + n[0].toUpperCase() + n.sl
 export const portal = local ? '../../MuseoDeMundos/docs/index.html' : museo
 export const calma = matchMedia('(prefers-reduced-motion: reduce)').matches
 export const dedo = () => matchMedia('(pointer: coarse)').matches
-export const angosto = () => innerWidth <= 760 || innerWidth / innerHeight < 9 / 11
+// De pie o en una ventana angosta; un celular acostado tiene su propio acomodo. Es la misma regla que en estilo.css.
+const DE_PIE = matchMedia('(max-width: 760px) and (min-height: 551px), (max-width: 760px) and (orientation: portrait), (max-aspect-ratio: 9/11)')
+export const angosto = () => DE_PIE.matches
+// Donde no caben los tres botones de la luz va uno solo, que la va cambiando.
+export const unaLuz = () => angosto() || innerWidth <= 640
 // Memoria del navegador. Si está bloqueada, la visita sigue igual.
 export const guarda = {
   lee(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d } catch { return d } },
@@ -21,16 +25,18 @@ export const guarda = {
 export const vistas = { lista: () => guarda.lee('botanica-vistas', []), pon(id) { const l = vistas.lista(); if (!l.includes(id)) guarda.pon('botanica-vistas', [...l, id]) } }
 export const baraja = (a) => a.map((x) => [Math.random(), x]).sort((p, q) => p[0] - q[0]).map((x) => x[1])
 export const foto = (p, t = 'plantas') => `<img src="${t}/${p.id}.webp" alt="" loading="lazy" decoding="async" width="240" height="200">`
+// Dos plantas distintas se llaman igual: en las listas llevan también su otro nombre.
+export const conOtro = (p) => p.nombre + (p.otro ? ` (${p.otro})` : '')
 // «K5 C(5) A4 G(2)» dicho con palabras.
 const PARTE = { K: ['cáliz', 'sépalo', 'sépalos'], C: ['corola', 'pétalo', 'pétalos'], P: ['perigonio', 'tépalo', 'tépalos'], A: ['androceo', 'estambre', 'estambres'], G: ['gineceo', 'carpelo', 'carpelos'] }
 export function formula(f) {
   const sexo = { '♂': 'Flor masculina', '♀': 'Flor femenina' }
   return f.split('·').map((s) => s.trim()).map((s) => {
-    const l = [], n = s.replace(/[[\]]/g, '').match(/[♂♀]|corona|[KCPAG][^KCPAG♂♀]*/g) || []
+    const l = [], n = s.replace(/[[\]]/g, '').match(/[♂♀]|corona|[KCPAG](?:(?!corona)[^KCPAG♂♀])*/g) || []
     for (const x of n) {
       const q = x.trim()
       if (sexo[q]) { l.push({ sexo: sexo[q], t: q }); continue }
-      if (q === 'corona') { l.push({ t: 'corona', d: 'corona de filamentos', v: 2 }); continue }
+      if (q === 'corona') { l.push({ t: 'Corona', d: 'de filamentos', v: 2 }); continue }
       const [g, uno, dos] = PARTE[q[0]], r = q.slice(1).trim(), num = r.replace(/[()]/g, '').split('+').map((y) => (y === '∞' ? Infinity : +y || 0)), tot = num.reduce((a, b) => a + b, 0), un = r.includes('(')
       l.push({ t: q, g, v: { K: 1, C: 2, P: 2, A: 3, G: 4 }[q[0]], n: tot, d: (tot === Infinity ? 'muchos ' + dos : tot + ' ' + (tot === 1 ? uno : dos)) + (un && tot !== 1 ? (r.includes('+') && r.indexOf('+') > r.indexOf(')') ? ', casi todos unidos' : ' unidos') : r.includes('+') ? ' en ' + num.length + ' vueltas' : '') })
     }

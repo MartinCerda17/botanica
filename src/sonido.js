@@ -11,7 +11,7 @@ export function sonido({ alCambiar, nota }) {
   suena()
   return {
     botones: () => icono('sonido', S.on ? Volume2 : VolumeX, S.on ? 'Quitar la música' : 'Poner música', S.on),
-    boton: S.boton, saluda: S.saluda, calla: S.calla, cuenta: S.cuenta, toca: S.toca, get reloj() { return S.reloj }, get habla() { return S.habla }, prueba: S.prueba,
+    boton: S.boton, saluda: S.saluda, calla: S.calla, corta: S.corta, cuenta: S.cuenta, toca: S.toca, get reloj() { return S.reloj }, get habla() { return S.habla }, prueba: S.prueba,
     actua(op, k) { if (op === 'sonido') S.alterna(); else if (op === 'voz') S.alterna_voz(k); else return false; return true },
     escena(x) { if (x !== cual) { cual = x; suena() } },
     zona(id) { const n = id === 'lago'; if (n !== !!lago) { lago = n; suena() } },

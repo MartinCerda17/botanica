@@ -234,7 +234,8 @@ export function parque({ R, foto, lienzo, nivel = 2, calma = false, avisa = () =
     const d = LAGO * 1.5 + 12
     sel = null
     cam.suelta()
-    cam.vuela({ x: 0, z: 0, d, az: AZ_LUNA, inc: cam.haciaArriba(d, 0.4), cerca: 8 }, 3)
+    // Viendo al cielo no hay suelo de donde agarrar: arrastrar mira alrededor.
+    cam.vuela({ x: 0, z: 0, d, az: AZ_LUNA, inc: cam.haciaArriba(d, 0.4), alza: 0.76, fija: 1, cerca: 8 }, 3)
   }
   // De noche cae una estrella fugaz de vez en cuando, cerca de donde se mira. Con movimiento reducido no hay.
   const fz = D.bov.u.fugaz.value

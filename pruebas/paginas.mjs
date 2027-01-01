@@ -39,8 +39,8 @@ try {
   await haz('laboratorio:comer', 60)
   const fin = await di(() => { const J = jardin.H.vivo.J; for (let i = 0; i < 40 && J.estado.i < J.estado.n; i++) { jardin.actua('come:' + J.estado.parte); jardin.actua('sigueComida') } return [J.estado.puntos, J.estado.n, !!document.querySelector('#juego .final')] })
   assert(fin[2] && fin[0] === fin[1] && fin[1] >= 5, 'comer: ' + fin); await haz('otraRonda'); n += await imagenes('comer')
-  // Guía: cada planta con sus fuentes y ningún enlace roto por escrito.
-  await haz('guia', 150)
+  // Fuentes: cada planta con las suyas y ningún enlace roto por escrito.
+  await haz('fuentes', 150)
   const g = await di(() => [...document.querySelectorAll('#pagina a[href]')].map((a) => a.getAttribute('href'))); assert(g.length > 74); for (const u of g) assert((/^(https:\/\/|#|\.\.?\/)/.test(u) || fs.existsSync('docs/' + u)), 'enlace raro: ' + u)
   await p.keyboard.press('Escape'); await hasta(() => !jardin.H.abierta)
   // Con el teclado se llega a los botones y siempre se ve dónde estás.
@@ -50,5 +50,5 @@ try {
   const opciones = await di(() => [...document.querySelectorAll('#lamina [data-ir^="inv:"]')].map((b) => b.dataset.ir)); assert(opciones.length >= 12, 'opciones ' + opciones.length)
   for (const o of opciones) { await haz(o); assert(await di(() => document.getElementById('lamina').textContent.length > 200), o) }
   await espera(200); assert.deepEqual(errores, [])
-  console.log(`Herbario, 5 experimentos, juegos, guía (${g.length} enlaces) y ${n} imágenes OK`)
+  console.log(`Herbario, 5 experimentos, juegos, fuentes (${g.length} enlaces) y ${n} imágenes OK`)
 } finally { await cierra() }

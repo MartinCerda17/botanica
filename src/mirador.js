@@ -5,13 +5,14 @@ import { PARIENTES } from './parientes.js'
 import { PETALOS } from './plano.js'
 import { MESES, enMes, estado, mesDe, vuelta } from './tiempo.js'
 import { giro } from './vivo/giro.js'
-import { $, I, angosto, btn, calma, dedo, esc, ext, formula, foto, icono, sala } from './ui.js'
+import { $, I, angosto, btn, calma, conOtro, dedo, esc, ext, formula, foto, icono, sala, unaLuz } from './ui.js'
 import { CalendarDays, Cherry, CircleCheck, CirclePause, CirclePlay, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Dices, Eye, Expand, Flower2, Footprints, Leaf, Lightbulb, Map as Mapa, Microscope, Minus, MoonStar, Plus, Rotate3d, Route, Shuffle, Sprout, Sun, Sunset, Telescope, TreePine, X } from 'lucide'
 
 const HORAS = [['dia', Sun, 'De día'], ['tarde', Sunset, 'Atardecer'], ['noche', MoonStar, 'De noche']], RELOJ = { dia: [10.4, 0], tarde: [17.2, 0.85], noche: [21.5, 0] }
 export const COL = Object.fromEntries(COLECCIONES.map((c) => [c.id, c]))
-// Al abrir se ve la flor completa: siete pétalos alrededor del lago.
-export const INICIO = { x: 0, get z() { return angosto() ? 27 : 22 }, get d() { return angosto() ? 340 : 215 }, az: 0, get inc() { return angosto() ? -0.36 : -0.42 }, alza: 0 }
+// Al abrir se ve la flor completa: siete pétalos alrededor del lago. `fija: 0` deja que arrastrar mueva el jardín; con 1
+// giraría alrededor de un punto, como pasa con una planta elegida.
+export const INICIO = { x: 0, get z() { return angosto() ? 27 : 22 }, get d() { return angosto() ? 340 : 215 }, az: 0, get inc() { return angosto() ? -0.36 : -0.42 }, alza: 0, fija: 0 }
 const enFlor = (m) => PLANTAS.filter((p) => p.flor && p.meses.flor.includes(m + 1)), conFruto = (m) => PLANTAS.filter((p) => p.meses.fruto?.includes(m + 1))
 const FLORES_MES = MESES.map((_, m) => enFlor(m).length), TOPE = Math.max(...FLORES_MES)
 const tipo = (p) => (/Árbol|Palma/.test(p.porte) ? TreePine : p.flor ? Flower2 : Sprout)
@@ -31,12 +32,15 @@ export function mirador({ P, lienzo, nota, avisa, escucha = () => '' }) {
 
   // ---------- Dónde estoy ----------
   function donde(cruza) {
-    const s = $('donde'), c = zona && COL[zona], m = mesDe(P.mes), n = FLORES_MES[m]
+    const s = $('donde'), t = s.firstElementChild, c = zona && COL[zona], m = mesDe(P.mes), n = FLORES_MES[m]
     s.style.setProperty('--c', c ? c.col : '#d99a2b')
-    s.innerHTML = c ? `<div class="ceja"><i></i>${PLANTAS.filter((p) => p.col === zona).length} plantas</div><h1>${c.nombre}</h1><p>${c.idea}</p>` : `<div class="ceja"><i></i>${PLANTAS.length} plantas vivas</div><h1>El jardín en ${minuscula(MESES[m])}</h1><p>${n} ${n === 1 ? 'planta está' : 'plantas están'} en flor</p>`
+    t.innerHTML = c ? `<div class="ceja"><i></i>${PLANTAS.filter((p) => p.col === zona).length} plantas</div><h1>${c.nombre}</h1><p>${c.idea}</p>` : `<div class="ceja"><i></i>${PLANTAS.length} plantas vivas</div><h1>El jardín en ${minuscula(MESES[m])}</h1><p>${n} ${n === 1 ? 'planta está' : 'plantas están'} en flor</p>`
     if (cruza && !calma) { s.classList.remove('cruza'); void s.offsetWidth; s.classList.add('cruza') }
   }
-  // Collección que queda al centro de la vista; desde muy arriba se ve el jardín completo.
+  // En una pantalla chica no caben los ocho letreros: esta lista lleva a todas las colecciones.
+  $('donde').insertAdjacentHTML('beforeend', `<select id="irA" aria-label="Ir a una colección"><option value="">Colecciones</option>${COLECCIONES.map((c) => `<option value="${c.id}">${c.nombre}</option>`).join('')}</select>`)
+  $('irA').addEventListener('change', (e) => { const k = e.target.value; e.target.value = ''; tocado = true; if (k) coleccion(k, 2) })
+  // Colección que queda al centro de la vista; desde muy arriba se ve el jardín completo.
   function dondeMira() {
     const a = P.cam.actual, pie = P.cam.modo === 'pie', c = pie ? P.cam.C.position : a
     if (!pie && a.d > 150) return null
@@ -77,7 +81,7 @@ export function mirador({ P, lienzo, nota, avisa, escucha = () => '' }) {
   function tira() {
     const m = mesDe(P.mes), b = document.querySelector('.solapas')
     b.innerHTML = [['flor', 'En flor', FLORES_MES[m]], ['fruto', 'Con fruto', conFruto(m).length], ['todas', 'Todas', '']].map(([k, t, n]) => btn('solapa:' + k, t + (n === '' ? '' : ` <b>${n}</b>`), '', '', solapa === k)).join('')
-    $('tira').innerHTML = lista().map((p) => btn('planta:' + p.id, foto(p) + '<span>' + p.nombre + '</span>', 'mini', p.nombre, ficha?.id === p.id).replace('<button', `<button style="--c:${COL[p.col].col}"`)).join('') || '<p style="padding:14px 8px;color:var(--tenue)">Este mes casi todo descansa. Mueve el calendario hacia la primavera.</p>'
+    $('tira').innerHTML = lista().map((p) => btn('planta:' + p.id, foto(p) + '<span>' + conOtro(p) + '</span>', 'mini', conOtro(p), ficha?.id === p.id).replace('<button', `<button style="--c:${COL[p.col].col}"`)).join('') || '<p style="padding:14px 8px;color:var(--tenue)">Este mes casi todo descansa. Mueve el calendario hacia la primavera.</p>'
     centra()
   }
   function centra() { const s = document.querySelector('.mini[aria-pressed="true"]'), b = $('tira'); if (s) b.scrollTo({ left: s.offsetLeft - b.offsetLeft - b.clientWidth / 2 + s.offsetWidth / 2, behavior: calma ? 'auto' : 'smooth' }) }
@@ -88,10 +92,15 @@ export function mirador({ P, lienzo, nota, avisa, escucha = () => '' }) {
   // ---------- Mandos ----------
   function mando() {
     const pie = P.cam.modo === 'pie', cen = P.cam.cenital
-    $('mando').innerHTML = `<div role="group" aria-label="Acercamiento" class="soloAncho">${icono('mas', Plus, 'Acercar')}${icono('menos', Minus, 'Alejar')}</div><div role="group" aria-label="Punto de vista">${icono('cenital', Mapa, 'Ver desde arriba', cen)}${icono('pie', Footprints, 'Caminar por el jardín', pie)}${icono('girar', Rotate3d, 'Girar al arrastrar', P.cam.gira)}${icono('cielo', Telescope, 'Mirar al cielo')}</div><div role="group" aria-label="Luz">${angosto() ? icono('luz', HORAS.find((h) => h[0] === hora)[1], 'Cambiar la luz: ' + HORAS.find((h) => h[0] === hora)[2]) : HORAS.map(([k, ic, t]) => icono('hora:' + k, ic, t, hora === k)).join('')}</div><div role="group" aria-label="Pantalla" class="soloAncho">${icono('limpia', Expand, 'Ocultar controles')}</div>`
+    $('mando').innerHTML = `<div role="group" aria-label="Acercamiento" class="soloAncho">${icono('mas', Plus, 'Acercar')}${icono('menos', Minus, 'Alejar')}</div><div role="group" aria-label="Punto de vista">${icono('cenital', Mapa, 'Ver desde arriba', cen)}${icono('pie', Footprints, 'Caminar por el jardín', pie)}${icono('girar', Rotate3d, 'Girar al arrastrar', P.cam.gira)}${icono('cielo', Telescope, 'Mirar al cielo')}</div><div role="group" aria-label="Luz">${unaLuz() ? icono('luz', HORAS.find((h) => h[0] === hora)[1], 'Cambiar la luz: ' + HORAS.find((h) => h[0] === hora)[2]) : HORAS.map(([k, ic, t]) => icono('hora:' + k, ic, t, hora === k)).join('')}</div><div role="group" aria-label="Pantalla" class="soloAncho">${icono('limpia', Expand, 'Ocultar controles')}</div>`
   }
   const rueda = giro($('giro'), P.cam, [ChevronUp, ChevronRight, ChevronDown, ChevronLeft].map((x) => I(x, 20)))
-  function gira() { P.cam.gira = !P.cam.gira; mando(); nota(P.cam.gira ? 'Ahora arrastrar gira y levanta la mirada' : 'Ahora arrastrar mueve el jardín', 2600) }
+  function gira() {
+    const on = (P.cam.gira = !P.cam.gira)
+    mando()
+    // A pie siempre se mira alrededor, y con una planta elegida siempre se gira en torno a ella.
+    nota(P.cam.modo === 'pie' ? `Desde el aire, arrastrar va a ${on ? 'girar' : 'mover'} el jardín` : on ? 'Ahora arrastrar gira y levanta la mirada' : ficha ? 'Ahora arrastrar mueve el jardín. Con una planta elegida, gira a su alrededor' : 'Ahora arrastrar mueve el jardín', 2600)
+  }
   function cielo() { para(); cierra(false); P.cielo(); mando() }
   function ponHora(k) { if (k === 'otra') k = HORAS[(HORAS.findIndex((h) => h[0] === hora) + 1) % 3][0]; if (hora === k) return; hora = k; P.hora(...RELOJ[k]); mando(); avisa('hora', k) }
   function vista(k) {
@@ -106,7 +115,7 @@ export function mirador({ P, lienzo, nota, avisa, escucha = () => '' }) {
   // ---------- Letreros ----------
   function etiqueta() {
     const D = $('rotulos')
-    D.innerHTML = COLECCIONES.map((c) => btn('coleccion:' + c.id, '<i></i>' + c.nombre, 'rotulo zona', 'Ir a ' + c.nombre)).join('') + PLANTAS.map((p) => btn('planta:' + p.id, I(tipo(p), 15) + p.nombre, 'rotulo', p.nombre)).join('')
+    D.innerHTML = COLECCIONES.map((c) => btn('coleccion:' + c.id, '<i></i>' + c.nombre, 'rotulo zona', 'Ir a ' + c.nombre)).join('') + PLANTAS.map((p) => btn('planta:' + p.id, I(tipo(p), 15) + conOtro(p), 'rotulo', conOtro(p))).join('')
     rotulos = [...D.children].map((el, i) => {
       const c = COLECCIONES[i], p = c ? null : PLANTAS[i - COLECCIONES.length]
       el.style.setProperty('--c', (c || COL[p.col]).col)
@@ -117,7 +126,9 @@ export function mirador({ P, lienzo, nota, avisa, escucha = () => '' }) {
   // Desde lejos se leen las colecciones; al acercarse, el nombre de cada planta. Si dos se enciman queda la más cercana.
   function coloca(dt) {
     const w = lienzo.clientWidth, h = lienzo.clientHeight, pie = P.cam.modo === 'pie', a = P.cam.actual, mov = angosto(), fw = ficha && !mov ? $('ficha').offsetWidth + 14 : 0, puestos = [], cam = P.cam.C.position
-    const y0 = $('cabeza').offsetHeight, y1 = h - (ficha && mov ? $('ficha').offsetHeight : $('muelle').offsetHeight + 12), dq = $('donde'), dx = dq.offsetLeft + dq.offsetWidth + 10, dy = dq.offsetTop + dq.offsetHeight + 6, mq = $('mando').getBoundingClientRect(), lejos = !pie && a.d > 118
+    const y0 = $('cabeza').offsetHeight, y1 = h - (ficha && mov ? $('ficha').offsetHeight : $('muelle').offsetHeight + 12), dq = $('donde'), mq = $('mando').getBoundingClientRect(), lejos = !pie && a.d > 118
+    // Hasta dónde llegan el título y la lista de colecciones. «tapa» da la orilla que hay que librar, o cero.
+    const cajas = [...dq.children].filter((e) => e.offsetWidth).map((e) => [dq.offsetLeft + e.offsetLeft + e.offsetWidth + 10, dq.offsetTop + e.offsetTop + e.offsetHeight + 6]), tapa = (u, v, r) => cajas.reduce((X, [x, y]) => (v > dq.offsetTop && v - r.h < y && u - r.w * 0.5 < x ? Math.max(X, x) : X), 0)
     // Las plantas se buscan por turnos: cada cuadro revisa unas cuantas.
     for (let i = 0; i < 6; i++) { const r = rotulos[COLECCIONES.length + (vuelta5 = (vuelta5 + 1) % PLANTAS.length)]; if (!lejos) r.q = P.cercano(r.p.id, pie ? cam.x + P.frente.x * 6 : a.x, pie ? cam.z + P.frente.z * 6 : a.z, pie ? 15 : a.d * 0.62 + 4) }
     for (const r of rotulos) {
@@ -134,10 +145,10 @@ export function mirador({ P, lienzo, nota, avisa, escucha = () => '' }) {
       // El nombre de una colección se recorre un poco para no salirse de la pantalla ni tapar el título.
       if (r.c) {
         u = Math.max(m, Math.min(w - fw - m, u))
-        if (v > dq.offsetTop && v - r.h < dy && u - r.w * 0.5 < dx) u = dx + r.w * 0.5
+        const x = tapa(u, v, r); if (x) u = x + r.w * 0.5
         if (Math.abs(u - s.x) > r.w * 0.7) continue
       }
-      if (!s.ve || v - r.h < y0 || v > y1 || u < m || u > w - fw - m || (v - r.h < dy && u - r.w * 0.5 < dx) || (u + r.w * 0.5 > mq.left - 6 && v > mq.top - 6 && v - r.h < mq.bottom + 6)) continue
+      if (!s.ve || v - r.h < y0 || v > y1 || u < m || u > w - fw - m || tapa(u, v, r) || (u + r.w * 0.5 > mq.left - 6 && v > mq.top - 6 && v - r.h < mq.bottom + 6)) continue
       r.x = u; r.y = v; r.ve = 1
     }
     let n = 0
@@ -236,7 +247,7 @@ export function mirador({ P, lienzo, nota, avisa, escucha = () => '' }) {
     botones()
   }
   function mira(id) { para(); cierra(false); P.cam.vista('aire'); encuadra(); P.elige(P.ejemplar(id)) }
-  function coleccion(id, dura = 2.6) { const q = lugar(id); para(); cierra(false); P.cam.vuela({ ...q, d: id === 'lago' ? 58 : 82, inc: 0, alza: 0 }, dura) }
+  function coleccion(id, dura = 2.6) { const q = lugar(id); para(); cierra(false); P.cam.vuela({ ...q, d: id === 'lago' ? 58 : 82, inc: 0, fija: 0 }, dura) }
   function general(dura = 2.6) { para(); cierra(false); P.cam.vuela({ ...INICIO }, dura) }
 
   // ---------- Tocar el jardín ----------
@@ -252,7 +263,7 @@ export function mirador({ P, lienzo, nota, avisa, escucha = () => '' }) {
   }
   function sobre(x, y) {
     const o = P.toca(x, y)
-    return o?.tipo === 'planta' ? PLANTA[o.id].nombre : o?.zona && COL[o.zona] && P.cam.actual.d > 118 ? COL[o.zona].nombre : null
+    return o?.tipo === 'planta' ? conOtro(PLANTA[o.id]) : o?.zona && COL[o.zona] && P.cam.actual.d > 118 ? COL[o.zona].nombre : null
   }
 
   // ---------- Paseo guiado: una planta de cada colección ----------

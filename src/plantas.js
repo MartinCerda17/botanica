@@ -178,7 +178,7 @@ export const PLANTAS = [
     saber: ['Se cultiva en Nueva Guinea desde hace cerca de siete mil años.'], pregunta: ['Si no tiene semillas, ¿cómo nace otro plátano?', 'De los hijos que brotan junto a la planta madre.'],
   },
   {
-    id: 'orquidea', nombre: 'Flor de mayo', cientifico: 'Laelia speciosa', familia: 'Orchidaceae', linaje: 'monocotiledoneas', col: 'selva', porte: 'Hierba epífita', origen: 'México', altura: 'Unos 25 cm', vida: 'Décadas',
+    id: 'orquidea', nombre: 'Flor de mayo', otro: 'orquídea', cientifico: 'Laelia speciosa', familia: 'Orchidaceae', linaje: 'monocotiledoneas', col: 'selva', porte: 'Hierba epífita', origen: 'México', altura: 'Unos 25 cm', vida: 'Décadas',
     gancho: 'Una orquídea que vive sobre los encinos',
     texto: 'No es una planta parásita: solo se apoya en las ramas para estar cerca de la luz. Sus semillas son finas como el polvo y no traen alimento, así que necesitan un hongo que las ayude a germinar. Puede tardar más de quince años en dar su primera flor. Por eso nunca hay que arrancarla.',
     hoja: 'Gruesa, sobre un bulbo verde que guarda agua.', flor: { formula: 'P3+3 [A1 G(3)]', texto: 'Uno de sus pétalos es distinto: el labelo, la pista de aterrizaje de los abejorros.' }, fruto: { tipo: 'Cápsula', texto: 'Guarda cientos de miles de semillas como polvo.' }, visita: ['abejorro'], raiz: 'aereas',
@@ -340,7 +340,7 @@ export const PLANTAS = [
     saber: ['Una flor no puede fecundarse con su propio polen: necesita que se lo traigan de otro árbol.', 'En su madera crece un hongo que se come.'], pregunta: ['¿Quién visita primero al cazahuate?', 'Los murciélagos, porque sus flores abren al anochecer.'],
   },
   {
-    id: 'plumeria', nombre: 'Flor de mayo', cientifico: 'Plumeria rubra', familia: 'Apocynaceae', linaje: 'eudicotiledoneas', col: 'flor', porte: 'Árbol', origen: 'De México a Centroamérica', altura: 'De 5 a 8 m', vida: 'Perenne',
+    id: 'plumeria', nombre: 'Flor de mayo', otro: 'cacalosúchil', cientifico: 'Plumeria rubra', familia: 'Apocynaceae', linaje: 'eudicotiledoneas', col: 'flor', porte: 'Árbol', origen: 'De México a Centroamérica', altura: 'De 5 a 8 m', vida: 'Perenne',
     gancho: 'Huele a néctar que no tiene',
     texto: 'También se llama cacalosúchil. Su perfume se hace más fuerte de noche y atrae a las esfinges, unas mariposas nocturnas. Ellas meten la lengua buscando néctar y casi nunca encuentran. Mientras prueban de flor en flor, llevan el polen. En los meses fríos pierde las hojas y quedan sus ramas gruesas, como dedos.',
     hoja: 'Grande, juntas en la punta de cada rama. Un nervio corre pegado a la orilla.', flor: { formula: 'K(5) C(5) A5 G2', texto: 'Cinco pétalos torcidos como un rehilete. Pueden ser blancos, amarillos, rosas o rojos.', modelo: 'plumeria' }, fruto: { tipo: 'Dos folículos', modelo: 'plumeria', texto: 'Vainas de 25 a 30 centímetros, con muchas semillas aladas.' }, visita: ['esfinge'], raiz: 'extendida',

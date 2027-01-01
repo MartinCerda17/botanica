@@ -30,8 +30,8 @@ try {
   assert(alza[0] > -0.05, 'la cámara no mira hacia arriba: ' + alza[0].toFixed(2))
   const rumbo = () => di(() => jardin.P.cam.actual.az), r0 = await rumbo(), g = await p.evaluate(() => { const c = document.querySelector('#giro .derecha').getBoundingClientRect(); return [c.x + c.width / 2, c.y + c.height / 2] })
   await p.mouse.move(...g); await p.mouse.down(); await espera(600); await p.mouse.up(); assert(Math.abs((await rumbo()) - r0) > 0.2, 'la rueda no giró')
-  await p.evaluate(() => document.querySelector('[data-norte]').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))); await espera(1900)
-  assert(Math.abs(await rumbo()) < 0.02, 'no volvió a la vista normal')
+  await p.evaluate(() => document.querySelector('[data-norte]').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })))
+  await hasta(() => Math.abs(jardin.P.cam.actual.az) < 0.02).catch(() => assert(false, 'no volvió a la vista normal'))
   await toca('girar'); assert(await di(() => jardin.P.cam.gira)); await toca('girar')
   await toca('hora:dia', 1100)
   // El maíz es semilla hasta abril y desde mayo crece de tamaño, con sus hojas: nunca una vara pelona.

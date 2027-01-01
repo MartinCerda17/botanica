@@ -20,6 +20,11 @@ for (const p of PLANTAS) {
   // Una planta de temporada se seca poco a poco: no desaparece de golpe al pasar de diciembre a enero.
   if (anual(p.modelo)) { const a = crecido(p.modelo, 11.999), b = crecido(p.modelo, 0.001); assert(Math.abs(a - b) < 0.02, di(`salta de ${a.toFixed(2)} a ${b.toFixed(2)} en año nuevo`)) }
 }
+// En las listas no hay dos plantas con el mismo nombre, y la fórmula de la flor nunca cuenta «0 pétalos» por no saber leerla.
+Object.assign(globalThis, { location: { protocol: 'https:' }, matchMedia: () => ({ matches: false }) })
+const { conOtro, formula } = await import('../src/ui.js')
+assert.equal(new Set(PLANTAS.map(conOtro)).size, PLANTAS.length, 'dos plantas se llaman igual en las listas')
+for (const p of PLANTAS) if (p.flor?.formula) for (const x of formula(p.flor.formula).flat()) assert(x.sexo || !/^0 |undefined|NaN/.test(x.d), `${p.id}: ${p.flor.formula} se lee «${x.t} ${x.d}»`)
 // Las clases sólo mandan a lugares que existen.
 for (const c of CLASES) for (const x of c.pasos) for (const o of x.ir) {
   const [op, k = ''] = o.split(':'), id = k.split('.')[0]

@@ -1,4 +1,4 @@
-// Lo que se lee en papel: Herbario, Laboratorio, Clase y Guía. Mientras una página está abierta, el jardín descansa.
+// Lo que se lee en papel: Herbario, Laboratorio, Clase y Fuentes. Mientras una página está abierta, el jardín descansa.
 import { COLECCIONES, LINAJES, PLANTA, PLANTAS } from './plantas.js'
 import { FUENTES } from './fuentes.js'
 import { CLASES } from './clases.js'
@@ -7,7 +7,7 @@ import { ORO, dice, espiral } from './espiral.js'
 import { comer, detective } from './juegos.js'
 
 import { MESES } from './tiempo.js'
-import { $, I, btn, calma, esc, ext, foto, icono, sala, vistas } from './ui.js'
+import { $, I, btn, calma, conOtro, esc, ext, foto, icono, sala, vistas } from './ui.js'
 import { ArrowLeft, ArrowRight, Check, ChevronLeft, ChevronRight, Clock, CirclePlay, House, Lightbulb, Printer, Repeat2, Search, X } from 'lucide'
 
 const COLOR = Object.fromEntries(COLECCIONES.map((c) => [c.id, c.col])), llano = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
@@ -22,7 +22,7 @@ export function paginas({ alCambiar, voz, actua, nota, mes }) {
     const primera = !abierta
     abierta = n
     D.className = n
-    D.setAttribute('aria-label', { herbario: 'Herbario', laboratorio: 'Laboratorio', clase: 'Clase', guia: 'Guía y fuentes' }[n])
+    D.setAttribute('aria-label', { herbario: 'Herbario', laboratorio: 'Laboratorio', clase: 'Clase', fuentes: 'Fuentes' }[n])
     D.innerHTML = `<div class="hojaP">${html}</div>`
     if (!D.open) D.show()
     D.scrollTop = 0
@@ -52,9 +52,9 @@ export function paginas({ alCambiar, voz, actua, nota, mes }) {
   // ---------- Herbario ----------
   const F = { orden: 'coleccion', filtro: 'todas', busca: '' }
   const FILTROS = [['todas', 'Todas', () => true], ['arbol', 'Árboles', (p) => /Árbol|Palma/.test(p.porte)], ['flor', () => 'En flor en ' + MESES[mes()].toLowerCase(), (p) => p.flor && p.meses.flor.includes(mes() + 1)], ['mexico', 'De México', (p) => /México|Sonora|Mesoamérica/.test(p.origen) || ['encino', 'ceiba', 'mangle'].includes(p.id)], ['come', 'Se comen', (p) => p.come]]
-  const ejemplar = (p, hechas) => btn('planta:' + p.id, `<i class="mancha"></i>${foto(p)}<b>${p.nombre}</b><em>${p.cientifico}</em>${p.flor && p.meses.flor.includes(mes() + 1) ? '<small class="florece">En flor</small>' : ''}${hechas.has(p.id) ? `<small class="ya" title="Ya la conociste">${I(Check, 13)}</small>` : ''}`, 'pliego', '').replace('<button', `<button style="--c:${COLOR[p.col]}"`)
+  const ejemplar = (p, hechas) => btn('planta:' + p.id, `<i class="mancha"></i>${foto(p)}<b>${conOtro(p)}</b><em>${p.cientifico}</em>${p.flor && p.meses.flor.includes(mes() + 1) ? '<small class="florece">En flor</small>' : ''}${hechas.has(p.id) ? `<small class="ya" title="Ya la conociste">${I(Check, 13)}</small>` : ''}`, 'pliego', '').replace('<button', `<button style="--c:${COLOR[p.col]}"`)
   function pliegos() {
-    const f = FILTROS.find((x) => x[0] === F.filtro)[2], b = llano(F.busca.trim()), hechas = new Set(vistas.lista()), l = PLANTAS.filter((p) => f(p) && (!b || llano([p.nombre, p.cientifico, p.familia, p.origen, p.porte, LINAJES[p.linaje][0]].join(' ')).includes(b)))
+    const f = FILTROS.find((x) => x[0] === F.filtro)[2], b = llano(F.busca.trim()), hechas = new Set(vistas.lista()), l = PLANTAS.filter((p) => f(p) && (!b || llano([conOtro(p), p.cientifico, p.familia, p.origen, p.porte, LINAJES[p.linaje][0]].join(' ')).includes(b)))
     if (!l.length) return `<p class="nada">No hay plantas con eso. Prueba con otro nombre o quita el filtro.</p>`
     const serie = (q) => `<div class="serie">${q.map((p) => ejemplar(p, hechas)).join('')}</div>`
     if (F.orden === 'coleccion') return COLECCIONES.map((c) => [c, l.filter((p) => p.col === c.id)]).filter(([, q]) => q.length).map(([c, q]) => `<section class="grupoH" style="--c:${c.col}"><header><h2>${c.nombre}</h2><p>${c.idea}</p></header>${serie(q)}</section>`).join('')
@@ -177,21 +177,19 @@ export function paginas({ alCambiar, voz, actua, nota, mes }) {
     print()
   }
 
-  // ---------- Guía y fuentes ----------
-  function guia() {
-    const f = (t, l) => `<section><h2>${t}</h2>${l}</section>`, tecla = (k, d) => `<dt>${k.split(' ').map((x) => `<kbd>${x}</kbd>`).join(' ')}</dt><dd>${d}</dd>`
-    monta('guia', `<header class="titulo"><div><h1>Guía y fuentes</h1><p>Cómo recorrer el jardín, cómo se hizo y de dónde salen los datos.</p></div></header><div class="columnas">
-    ${f('Recorrer el jardín', `<ul><li>Arrastra para mover el jardín. Acerca con la rueda del ratón o con dos dedos.</li><li>Mueve los meses para ver qué florece, qué da fruto y quién pierde sus hojas.</li><li>Toca una planta para leer su ficha. «Estudiar por dentro» abre su raíz, tallo, hoja, flor y fruto.</li><li>Con el botón de huellas caminas entre los árboles.</li><li>La rueda de flechas gira el jardín y levanta la mirada; en pantalla táctil, gira con dos dedos.</li><li>De noche, el telescopio te lleva a la orilla del lago a ver la luna. De junio a agosto salen las luciérnagas, como en los bosques de Tlaxcala.</li></ul>`)}
-    ${f('Con el teclado', `<dl class="teclas">${tecla('← ↑ → ↓', 'Mover el jardín o girar la lámina')}${tecla('+ −', 'Acercar y alejar')}${tecla('W A S D', 'Caminar')}${tecla('Q E', 'Girar')}${tecla('R F', 'Subir o bajar la mirada')}${tecla('Esc', 'Cerrar o regresar')}</dl>`)}
-    ${f('Cómo se hizo', `<ul><li>Árboles, hojas, flores y frutos se dibujan con código en tu equipo. No hay fotos ni modelos descargados.</li><li>Las formas siguen las descripciones botánicas, pero son ideales: cada planta real es distinta.</li><li>En el jardín las plantas están juntas para compararlas, aunque en la naturaleza vivan en lugares muy distintos.</li><li>Los meses son los habituales en el lugar que indica cada ficha. El clima los mueve.</li><li>Los cortes de tronco son ejemplos, no un árbol en particular.</li></ul>`)}
+  // ---------- Fuentes ----------
+  function fuentes() {
+    const f = (t, l) => `<section><h2>${t}</h2>${l}</section>`
+    monta('fuentes', `<header class="titulo"><div><h1>Fuentes</h1><p>Cómo se hizo el jardín y de dónde salen los datos.</p></div></header><div class="columnas">
+    ${f('Cómo se hizo', `<ul><li>Árboles, hojas, flores y frutos se dibujan con código en tu equipo. No hay fotos ni modelos descargados.</li><li>Las formas siguen las descripciones botánicas, pero son ideales: cada planta real es distinta.</li><li>En el jardín las plantas están juntas para compararlas, aunque en la naturaleza vivan en lugares muy distintos.</li><li>Los meses son los habituales en el lugar que indica cada ficha. El clima los mueve.</li><li>Las luciérnagas salen de junio a agosto, como en los bosques de Tlaxcala.</li><li>Los cortes de tronco son ejemplos, no un árbol en particular.</li></ul>`)}
     ${f('Cuidar', `<ul><li>Ninguna planta silvestre se come sin que la identifique alguien que la conozca bien.</li><li>Las especies protegidas no se cortan ni se compran si no vienen de un vivero autorizado.</li></ul>`)}</div>
-    ${f('Fuentes', `<p>Fuentes generales: ${ext('Rasgos de las flores y sus visitantes, Servicio Forestal de EE. UU.', 'https://www.fs.usda.gov/managing-land/wildflowers/pollinators/syndromes')} · ${ext('Parentesco de las plantas verdes, Nature 2019', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC6872490')} · ${ext('Espirales del girasol, Royal Society 2016', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC4892450')} · ${ext('Qué espirales son más comunes, Smith College', 'https://www.science.smith.edu/phyllo/About/Classification.html')} · ${ext('Cómo abren los estomas, LibreTexts', 'https://bio.libretexts.org/Courses/Norco_College/BIO_5%3A_General_Botany_(Friedrich_Finnern)/12%3A_Transport/12.05%3A_Stomatal_Opening_and_Closure')} · ${ext('Las luciérnagas de Nanacamilpa, Revista Mexicana de Biodiversidad', 'https://revista.ib.unam.mx/index.php/bio/article/view/5091')}</p><p>Las fuentes de cada planta, revisadas en diciembre de 2026:</p><ul class="fuentes">${PLANTAS.filter((p) => FUENTES[p.id]).map((p) => `<li><b>${p.nombre}.</b> ${ext(FUENTES[p.id][0], FUENTES[p.id][1])}${FUENTES[p.id][2] ? ' · ' + ext(FUENTES[p.id][2], FUENTES[p.id][3]) : ''}</li>`).join('')}</ul>`)}
+    ${f('De dónde salen los datos', `<p>Fuentes generales: ${ext('Rasgos de las flores y sus visitantes, Servicio Forestal de EE. UU.', 'https://www.fs.usda.gov/managing-land/wildflowers/pollinators/syndromes')} · ${ext('Parentesco de las plantas verdes, Nature 2019', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC6872490')} · ${ext('Espirales del girasol, Royal Society 2016', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC4892450')} · ${ext('Qué espirales son más comunes, Smith College', 'https://www.science.smith.edu/phyllo/About/Classification.html')} · ${ext('Cómo abren los estomas, LibreTexts', 'https://bio.libretexts.org/Courses/Norco_College/BIO_5%3A_General_Botany_(Friedrich_Finnern)/12%3A_Transport/12.05%3A_Stomatal_Opening_and_Closure')} · ${ext('Las luciérnagas de Nanacamilpa, Revista Mexicana de Biodiversidad', 'https://revista.ib.unam.mx/index.php/bio/article/view/5091')}</p><p>Las fuentes de cada planta, revisadas en diciembre de 2026:</p><ul class="porPlanta">${PLANTAS.filter((p) => FUENTES[p.id]).map((p) => `<li><b>${conOtro(p)}.</b> ${ext(FUENTES[p.id][0], FUENTES[p.id][1])}${FUENTES[p.id][2] ? ' · ' + ext(FUENTES[p.id][2], FUENTES[p.id][3]) : ''}</li>`).join('')}</ul>`)}
     ${f('Licencias', `<p>Tipografías Fraunces y DM Sans, y la biblioteca three.js, con licencias libres: <a href="licencias.txt" target="_blank" rel="noopener">ver el texto completo</a>.</p>`)}
     <p class="vecinas"><a class="accion" href="${sala('mesozoico')}">Mesozoico: plantas entre dinosaurios</a> <a class="accion" href="${sala('meridiano')}">Meridiano: los bosques del mundo</a></p>`)
   }
 
   // ---------- Órdenes ----------
-  const ABRE = { herbario, laboratorio: lab, clase, guia }
+  const ABRE = { herbario, laboratorio: lab, clase, fuentes }
   const ORDEN = {
     filtro(k) { F.filtro = k; for (const b of D.querySelectorAll('.chip')) b.setAttribute('aria-pressed', b.dataset.ir === 'filtro:' + k); $('pliegos').innerHTML = pliegos() },
     orden(k) { F.orden = k; for (const b of D.querySelectorAll('.barraH .solapas button')) b.setAttribute('aria-pressed', b.dataset.ir === 'orden:' + k); $('pliegos').innerHTML = pliegos() },
