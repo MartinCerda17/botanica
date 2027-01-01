@@ -212,19 +212,32 @@ button.fichita:hover, a.fichita:hover { background: color-mix(in srgb, var(--c) 
   #irA { display: block }
   .plantas .liso .t { display: none } .plantas .liso { padding: 0 9px } .solapas button { padding: 0 11px; font-size: 13px }
   .mini { flex-basis: 74px; font-size: 11.5px } .mini img { height: 34px; width: 66px }
-  #ficha { left: 0; right: 0; top: auto; bottom: 0; width: auto; height: min(56dvh, 600px); border-radius: 24px 24px 0 0; border-width: 1px 0 0; z-index: 7 }
-  #ficha.alta { height: calc(100dvh - var(--cabeza) - 6px) }
+  #ficha { left: 0; right: 0; top: auto; bottom: 0; width: auto; height: var(--chica, 220px); border-radius: 24px 24px 0 0; border-width: 1px 0 0; z-index: 7; padding-bottom: env(safe-area-inset-bottom) }
+  #ficha.alta { height: min(62dvh, 640px) }
+  .conFicha #muelle { opacity: 0; visibility: hidden }
+  /* Chica: el nombre, los botones y una frase que invita a jalarla. Lo demás espera guardado. */
+  .gancho ~ * { transition: visibility .3s }
+  #ficha:not(.alta) { touch-action: none; & .cuerpo { overflow: hidden } &:not(.crece) .gancho ~ * { visibility: hidden }
+    & .gancho { font: 650 15.5px/1.3 var(--s); letter-spacing: 0; margin: 12px 0 9px; cursor: pointer; &::after { content: ''; display: inline-block; width: 7px; height: 7px; border: solid currentColor; border-width: 2px 2px 0 0; rotate: -45deg; margin: 0 4px 1px 10px } } }
+  #ficha h2 { font-size: 30px; margin: 2px 0 1px } .cientifico { font-size: 14px }
+  .acciones { gap: 7px; margin-top: 11px; & .accion { padding: 0 14px; font-size: 13.5px; gap: 7px } & .mas { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) } }
   @starting-style { #ficha { translate: 0 40% } }
-  .asa { display: grid; place-content: center; width: 100%; height: 26px; flex: none; touch-action: none; margin-bottom: -8px }
+  .asa { order: -1; display: grid; place-content: center; width: 120px; align-self: center; height: 26px; flex: none; touch-action: none; margin-bottom: -8px }
+  /* El dedo la alcanza aunque caiga un poco abajo: mide 44 px de alto. */
+  .asa { position: relative; z-index: 1; &::after { content: ''; position: absolute; inset: 0 0 -18px } }
   .asa i { width: 44px; height: 4px; border-radius: 4px; background: #1c392b45 }
   .tope { touch-action: none } .cuerpo { padding: 4px 18px calc(26px + env(safe-area-inset-bottom)) }
   .tope .redondo { width: 44px; height: 44px; background: #1c392b10 }
   #aviso { bottom: calc(var(--muelle) + 14px) }
   /* En el jardín comparte altura con los botones: les deja su lugar. */
   .enJardin:not(.conFicha):not(.enPagina) #aviso { left: 12px; right: 70px; max-width: calc(100% - 82px) }
-  .enJardin.conFicha:not(.enPagina) #aviso { right: 0; max-width: calc(100% - 30px); bottom: calc(min(56dvh, 600px) + 12px) }
+  .enJardin.conFicha:not(.enPagina) #aviso { right: 0; max-width: calc(100% - 30px); bottom: calc(var(--chica, 220px) + 12px) }
 }
-@media (max-width: 380px) { .anio .liso { padding: 0 7px; font-size: 13px; white-space: nowrap; gap: 5px } .anio .fila { gap: 0 } .fila output { font-size: 18px } }
+@media (max-width: 380px) { .anio .liso { padding: 0 7px; font-size: 13px; white-space: nowrap; gap: 5px } .anio .fila { gap: 0 } .fila output { font-size: 18px }
+  /* Los tres botones de la ficha caben en un renglón desde 357 px, también mientras suena la voz. */
+  .acciones { gap: 6px } .acciones .accion { padding: 0 11px; gap: 6px }
+}
+@media (max-width: 356px) { .acciones .accion { padding: 0 13px; font-size: 13px; & svg { display: none } } }
 @media (max-width: 350px) {
   #cabeza [data-ir='completa'] { display: none } .solapas button { padding: 0 6px; font-size: 12.5px } .plantas .fila { gap: 3px }
   #cabeza nav { padding: 3px } #cabeza nav button { padding: 0 4px; font-size: 12.5px }

@@ -12,7 +12,7 @@ const HORAS = [['dia', Sun, 'De día'], ['tarde', Sunset, 'Atardecer'], ['noche'
 export const COL = Object.fromEntries(COLECCIONES.map((c) => [c.id, c]))
 // Al abrir se ve la flor completa: siete pétalos alrededor del lago. `fija: 0` deja que arrastrar mueva el jardín; con 1
 // giraría alrededor de un punto, como pasa con una planta elegida.
-export const INICIO = { x: 0, get z() { return angosto() ? 27 : 22 }, get d() { return angosto() ? 340 : 215 }, az: 0, get inc() { return angosto() ? -0.36 : -0.42 }, alza: 0, fija: 0 }
+export const INICIO = { x: 0, get z() { return angosto() ? 27 : 22 }, get d() { return angosto() ? 340 : 215 }, az: 0, get inc() { return angosto() ? -0.06 : -0.13 }, alza: 0, fija: 0 }
 const enFlor = (m) => PLANTAS.filter((p) => p.flor && p.meses.flor.includes(m + 1)), conFruto = (m) => PLANTAS.filter((p) => p.meses.fruto?.includes(m + 1))
 const FLORES_MES = MESES.map((_, m) => enFlor(m).length), TOPE = Math.max(...FLORES_MES)
 const tipo = (p) => (/Árbol|Palma/.test(p.porte) ? TreePine : p.flor ? Flower2 : Sprout)
@@ -42,7 +42,7 @@ export function mirador({ P, lienzo, nota, avisa, escucha = () => '' }) {
   $('irA').addEventListener('change', (e) => { const k = e.target.value; e.target.value = ''; tocado = true; if (k) coleccion(k, 2) })
   // Colección que queda al centro de la vista; desde muy arriba se ve el jardín completo.
   function dondeMira() {
-    const a = P.cam.actual, pie = P.cam.modo === 'pie', c = pie ? P.cam.C.position : a
+    const a = P.cam.destino, pie = P.cam.modo === 'pie', c = pie ? P.cam.C.position : a
     if (!pie && a.d > 150) return null
     if (Math.hypot(c.x, c.z) < 21) return 'lago'
     if (dentroVivero(c.x, c.z) || (!pie && a.d < 60 && Math.hypot(c.x - VIVERO.x, c.z - VIVERO.z) < 12)) return 'raras'
@@ -124,7 +124,16 @@ export function mirador({ P, lienzo, nota, avisa, escucha = () => '' }) {
       return { el, c, p, a: 0, w: el.offsetWidth, h: el.offsetHeight, x: 0, y: 0, q: c && { x: o.x, z: o.z, alto: { mundo: 20, selva: 17, bosque: 15, flor: 11, raras: 6 }[c.id] || 4 } }
     })
   }
+  // Cuánto lleva quieta la cámara, en segundos. Girar, acercarse o recorrer cuenta igual: lo que cambia en la pantalla.
+  const ant = { x: 0, z: 0, d: 1, az: 0 }
+  let reposo = 0
+  function mideReposo(dt) {
+    const a = P.cam.actual, v = (Math.hypot(a.x - ant.x, a.z - ant.z) / a.d + Math.abs(a.az - ant.az) + Math.abs(Math.log(a.d / ant.d))) / Math.max(dt, 0.001)
+    Object.assign(ant, { x: a.x, z: a.z, d: a.d, az: a.az })
+    reposo = P.cam.volando ? 0 : v > 0.22 ? Math.min(reposo, 0) : reposo + dt
+  }
   // Desde lejos se leen las colecciones; al acercarse, el nombre de cada planta. Si dos se enciman queda la más cercana.
+  // Los nombres salen cuando la vista se detiene: mientras se mueve, solo siguen los que ya estaban.
   function coloca(dt) {
     const w = lienzo.clientWidth, h = lienzo.clientHeight, pie = P.cam.modo === 'pie', a = P.cam.actual, mov = angosto(), fw = ficha && !mov ? $('ficha').offsetWidth + 14 : 0, puestos = [], cam = P.cam.C.position
     const y0 = $('cabeza').offsetHeight, y1 = h - (ficha && mov ? $('ficha').offsetHeight : $('muelle').offsetHeight + 12), dq = $('donde'), mq = $('mando').getBoundingClientRect(), gq = $('giro').getBoundingClientRect(), lejos = !pie && a.d > 118
@@ -136,6 +145,7 @@ export function mirador({ P, lienzo, nota, avisa, escucha = () => '' }) {
       const q = r.q
       r.ve = 0
       if (!q || anda || tour || P.creciendo || (r.c ? !lejos : lejos || ficha)) continue
+      if (P.cam.volando ? r.p || r.a < 0.4 : reposo < 0.3 && !pie && r.a < 0.4) continue
       if (r.p && P.dormida(r.p.id)) continue
       const y = (q.y || 0) + q.alto * (r.p ? 1.03 : 1), s = P.pantalla(q.x, y, q.z)
       // Los letreros que ya se ven tienen preferencia: así no se turnan parpadeando.
@@ -154,12 +164,12 @@ export function mirador({ P, lienzo, nota, avisa, escucha = () => '' }) {
     }
     let n = 0
     for (const r of rotulos.filter((r) => r.ve).sort((p, q) => p.D - q.D)) {
-      if ((r.p && n > (pie ? 5 : mov ? 7 : 14)) || puestos.some((o) => Math.abs(o.x - r.x) < (o.w + r.w) * 0.5 + 7 && Math.abs(o.y - r.y) < (o.h + r.h) * 0.5 + 9)) { r.ve = 0; continue }
+      if ((r.p && n >= (pie ? 3 : mov ? 4 : 8)) || puestos.some((o) => Math.abs(o.x - r.x) < (o.w + r.w) * 0.5 + 16 && Math.abs(o.y - r.y) < (o.h + r.h) * 0.5 + 16)) { r.ve = 0; continue }
       puestos.push(r)
       n++
     }
     for (const r of rotulos) {
-      r.a += ((r.ve ? 1 : 0) - r.a) * Math.min(1, dt * 7)
+      r.a += ((r.ve ? 1 : 0) - r.a) * Math.min(1, dt * (r.ve ? 4 : 9))
       const v = r.a > 0.02
       if (v !== r.v) { r.v = v; r.el.style.visibility = v ? 'visible' : 'hidden' }
       if (v) { r.el.style.opacity = r.a.toFixed(2); r.el.style.transform = `translate3d(${r.x.toFixed(1)}px,${r.y.toFixed(1)}px,0) translate(-50%,-100%)`; r.el.style.pointerEvents = r.a > 0.5 ? 'auto' : 'none' }
@@ -177,7 +187,7 @@ export function mirador({ P, lienzo, nota, avisa, escucha = () => '' }) {
     const c = COL[p.col], l = LINAJES[p.linaje], pr = PARIENTES[p.id] || [], f = FUENTES[p.id]
     return `<div class="tope"><span class="cejilla"><i></i>${c.nombre} · ${p.porte}</span>${icono('cierra', X, 'Cerrar ficha')}</div>
     <h2>${p.nombre}</h2><p class="cientifico"><i>${p.cientifico}</i></p>
-    <div class="acciones">${escucha(p.id)}${btn('estudia:' + p.id, I(Microscope, 17) + 'Estudiar por dentro', 'accion fuerte')}${btn('otra', I(Shuffle, 16) + 'Ver otra', 'accion')}</div>
+    <div class="acciones">${escucha(p.id)}${btn('estudia:' + p.id, I(Microscope, 17) + '<span>Estudiar<span class="mas"> por dentro</span></span>', 'accion fuerte')}${btn('otra', I(Shuffle, 16) + 'Ver otra', 'accion')}</div>
     <p class="gancho">${p.gancho}</p><p data-cuento="${p.id}">${p.texto}</p>
     <h4>Su año</h4><div class="fichas estado"></div>${calendario(p, mesDe(P.mes))}
     <dl class="datos"><dt>Origen</dt><dd>${p.origen}</dd><dt>Altura</dt><dd>${p.altura}</dd><dt>Vida</dt><dd>${p.vida}</dd><dt>Familia</dt><dd>${p.familia}</dd></dl>
@@ -194,7 +204,8 @@ export function mirador({ P, lienzo, nota, avisa, escucha = () => '' }) {
   }
   function encuadra() {
     if (!ficha) return P.cam.corre(0, 0)
-    if (angosto()) P.cam.corre(0, 0.42)
+    // En el celular la planta queda al centro de lo que dejan libre la cabecera y la hoja.
+    if (angosto()) { const h = innerHeight; P.cam.corre(0, 1 - ($('cabeza').getBoundingClientRect().bottom + h - (alta ? altaDe() : chica)) / h) }
     else P.cam.corre(-Math.min(0.36, ($('ficha').offsetWidth + 20) / innerWidth), 0.04)
   }
   function elige(o, { vuela = true } = {}) {
@@ -207,10 +218,13 @@ export function mirador({ P, lienzo, nota, avisa, escucha = () => '' }) {
     ficha = { id: p.id, o }
     alta = false
     f.style.setProperty('--c', COL[p.col].col)
-    f.innerHTML = `<button type="button" class="asa" data-ir="asa" aria-expanded="false" aria-label="Ampliar ficha"><i></i></button><div class="cuerpo" tabindex="-1">${html(p)}</div>`
+    // La agarradera va después del texto: con teclado o lector, al terminar la frase lo que sigue es «Ampliar ficha».
+    f.innerHTML = `<div class="cuerpo" tabindex="-1">${html(p)}</div><button type="button" class="asa" data-ir="asa" aria-expanded="false" aria-label="Ampliar ficha"><i></i></button>`
+    sueltaHoja()
     f.hidden = false
     f.classList.remove('alta')
     document.body.classList.add('conFicha')
+    mideHoja()
     encuadra()
     estadoFicha()
     tira()
@@ -224,6 +238,7 @@ export function mirador({ P, lienzo, nota, avisa, escucha = () => '' }) {
     if (!ficha) return false
     if (viaje) paraAnio()
     ficha = null
+    sueltaHoja()
     $('ficha').hidden = true
     document.body.classList.remove('conFicha')
     encuadra()
@@ -248,7 +263,7 @@ export function mirador({ P, lienzo, nota, avisa, escucha = () => '' }) {
     botones()
   }
   function mira(id) { para(); cierra(false); P.cam.vista('aire'); encuadra(); P.elige(P.ejemplar(id)) }
-  function coleccion(id, dura = 2.6) { const q = lugar(id); para(); cierra(false); P.cam.vuela({ ...q, d: id === 'lago' ? 58 : id === 'raras' ? 26 : 82, inc: 0, fija: 0 }, dura) }
+  function coleccion(id, dura = 2.6) { const q = lugar(id); para(); cierra(false); P.cam.vuela({ ...q, d: { lago: 52, raras: 24, flores: 44, huerto: 46, desierto: 52 }[id] || 72, inc: -0.08, fija: 0 }, dura) }
   function general(dura = 2.6) { para(); cierra(false); P.cam.vuela({ ...INICIO }, dura) }
 
   // ---------- Tocar el jardín ----------
@@ -288,23 +303,78 @@ export function mirador({ P, lienzo, nota, avisa, escucha = () => '' }) {
   }
 
   // ---------- Hoja del celular: se sube, se baja o se cierra con el dedo ----------
-  function asa() { alta = !alta; const f = $('ficha'), b = f.querySelector('.asa'); f.classList.toggle('alta', alta); b.setAttribute('aria-expanded', alta); b.setAttribute('aria-label', alta ? 'Reducir ficha' : 'Ampliar ficha') }
-  let jala = null
-  $('ficha').addEventListener('pointerdown', (e) => { if (!angosto() || !e.target.closest('.asa,.tope') || e.target.closest('.redondo')) return; jala = { y: e.clientY, m: 0 }; $('ficha').setPointerCapture(e.pointerId) })
-  $('ficha').addEventListener('pointermove', (e) => { if (!jala) return; jala.m = e.clientY - jala.y; if (Math.abs(jala.m) > 4) $('ficha').style.cssText += ';transition:none;translate:0 ' + Math.max(-40, jala.m) + 'px' })
-  for (const n of ['pointerup', 'pointercancel']) $('ficha').addEventListener(n, () => {
-    if (!jala) return
-    const m = jala.m, f = $('ficha')
+  // Se abre chica: nombre, botones y una frase, para que la planta se vea entera. Al jalarla o tocar la frase, crece.
+  let chica = 220, jala = null
+  const altaDe = () => Math.min(innerHeight * 0.62, 640)
+  function mideHoja() {
+    const f = $('ficha')
+    // Dentro del estudio la ficha no se dibuja: se mide al regresar.
+    if (!ficha || !angosto() || !f.offsetHeight) return
+    const fin = f.querySelector('.gancho'), c = f.querySelector('.cuerpo'), era = f.classList.contains('alta')
+    f.classList.remove('alta')
+    // Acostado se pudo haber recorrido el texto: chica, siempre empieza por el nombre.
+    if (!era) c.scrollTop = 0
+    chica = Math.round(Math.max(140, Math.min(innerHeight * 0.5, fin.getBoundingClientRect().bottom - f.getBoundingClientRect().top + c.scrollTop + 16 + parseFloat(getComputedStyle(f).paddingBottom))))
+    f.classList.toggle('alta', era)
+    document.body.style.setProperty('--chica', chica + 'px')
+  }
+  function asa() {
+    alta = !alta
+    const f = $('ficha'), b = f.querySelector('.asa'), c = f.querySelector('.cuerpo')
+    if (!alta) c.scrollTop = 0
+    f.classList.toggle('alta', alta)
+    b.setAttribute('aria-expanded', alta)
+    b.setAttribute('aria-label', alta ? 'Reducir ficha' : 'Ampliar ficha')
+    // Quien la amplió con el teclado sigue leyendo desde el texto.
+    if (alta && document.activeElement === b) c.focus({ preventScroll: true })
+    encuadra()
+  }
+  function sueltaHoja() {
+    const f = $('ficha')
     jala = null
-    f.style.removeProperty('transition')
-    f.style.removeProperty('translate')
-    if (m > 70) alta ? asa() : cierra()
-    else if (m < -40 && !alta) asa()
-    if (Math.abs(m) > 6) freno = performance.now()
+    for (const p of ['transition', 'translate', 'height']) f.style.removeProperty(p)
+    f.classList.remove('crece')
+  }
+  const amplia = () => { if (ficha && angosto() && !alta) asa() }
+  $('ficha').addEventListener('wheel', (e) => { if (e.deltaY > 0 && !e.ctrlKey) amplia() }, { passive: true })
+  $('ficha').addEventListener('keydown', (e) => { if (e.key === 'ArrowDown' || e.key === 'PageDown') amplia() })
+  addEventListener('resize', () => { if (ficha) { mideHoja(); encuadra() } })
+  $('ficha').addEventListener('pointerdown', (e) => { if (!e.isPrimary || !angosto() || (alta && !e.target.closest('.asa,.tope'))) return; jala = { id: e.pointerId, y: e.clientY, m: 0, h: $('ficha').offsetHeight } })
+  $('ficha').addEventListener('pointermove', (e) => {
+    // Solo cuenta el primer dedo.
+    if (e.pointerId !== jala?.id) return
+    // Con ratón se pudo soltar afuera de la ficha.
+    if (e.pointerType === 'mouse' && !e.buttons) return sueltaHoja()
+    // Un dedo nunca cae quieto: hasta 14 px sigue siendo un toque al botón.
+    const f = $('ficha'), m = (jala.m = e.clientY - jala.y), toque = e.pointerType === 'touch' ? 14 : 7
+    if (!jala.va && Math.abs(m) < toque) return
+    if (!jala.va) { jala.va = Math.sign(m) * toque; f.setPointerCapture(e.pointerId) }
+    const n = m - jala.va
+    // La hoja sigue al dedo: crece hasta su tamaño completo y, más abajo de la chica, se va.
+    f.style.transition = 'none'
+    f.style.height = Math.min(altaDe(), Math.max(chica, jala.h - n)) + 'px'
+    f.style.translate = '0 ' + Math.max(0, chica - jala.h + n) + 'px'
+    // Al crecer ya trae su texto.
+    f.classList.toggle('crece', !alta && jala.h - n > chica)
+  })
+  // Lo que se jala no aprieta además el botón que quedó debajo del dedo.
+  $('ficha').addEventListener('click', (e) => {
+    if (performance.now() - freno < 260) { e.stopPropagation(); e.preventDefault() }
+    else if (angosto() && !alta && e.target.closest('.gancho')) asa()
+  }, true)
+  for (const n of ['pointerup', 'pointercancel']) $('ficha').addEventListener(n, (e) => {
+    if (e.pointerId !== jala?.id) return
+    const { m, h, va } = jala
+    sueltaHoja()
+    if (!va) return
+    if (h - m < chica - 60) { para(); cierra() }
+    else if (alta ? m > 60 : m < -40) asa()
+    freno = performance.now()
   })
 
   function cuadro(dt) {
     rueda.pinta(P.cam.rumbo)
+    mideReposo(dt)
     if (viaje && viaje.falta > 0) viaje.falta -= dt
     else if (anda) {
       const queda = viaje ? vuelta(viaje.a - P.mes) : 12, paso = Math.min(dt * (viaje?.paso ?? 0.4), queda)
@@ -315,11 +385,13 @@ export function mirador({ P, lienzo, nota, avisa, escucha = () => '' }) {
     coloca(dt)
     if ((tic += dt) < 0.3) return
     tic = 0
+    // Al volar, el título es el de la llegada, no el de cada colección que se cruza en el camino.
+    if (reposo < 0.25 && P.cam.modo !== 'pie' && !P.cam.volando) return
     const z = dondeMira()
     if (z !== zona) { zona = z; donde(true); avisa('zona', z) }
   }
   return {
-    cuadro, elige, cierra, toca, sobre, vista, ponHora, mando, muelle, donde, etiqueta, encuadra, marcaMes, pasaAnio, paraAnio, pasea, para, coleccion, general, florece, mira,
+    cuadro, elige, cierra, toca, sobre, vista, ponHora, mando, muelle, donde, etiqueta, encuadra, mideHoja, marcaMes, pasaAnio, paraAnio, pasea, para, coleccion, general, florece, mira,
     asa() { if (performance.now() - freno > 260) asa() },
     otra() { const e = ficha && P.ejemplar(ficha.id, ficha.o); if (e) elige(e) },
     azar() { const l = PLANTAS.filter((p) => p.id !== ficha?.id && !P.dormida(p.id)); para(); elige(l[Math.floor(Math.random() * l.length)].id) },

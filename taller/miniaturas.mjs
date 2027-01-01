@@ -1,4 +1,5 @@
 // Genera docs/plantas, docs/flores, docs/frutos, docs/hojas y docs/raices en WebP con las mallas del jardín. Uso: npm run miniaturas [plantas|flores|frutos|hojas|raices] [id…]
+import { cierra } from './cierra.mjs'
 import { build } from 'esbuild'
 import puppeteer from 'puppeteer-core'
 import fs from 'node:fs'
@@ -17,6 +18,5 @@ await Promise.all([uno(p0), abre().then(uno), abre().then(uno)])
 // La plancha se rehace con lo que haya en docs/hojas.
 if (!cual || cual === 'hojas') { const u = await p0.evaluate((f) => window.plancha(f), JUEGAN.map((h) => 'data:image/webp;base64,' + fs.readFileSync(`docs/hojas/${h}.webp`).toString('base64'))); fs.writeFileSync('docs/hojas/todas.webp', Buffer.from(u.split(',')[1], 'base64')) }
 console.log(n + ' imágenes, ' + Math.round(total / 1000) + ' kB')
-await Promise.race([nav.close(), new Promise((r) => setTimeout(r, 1500))])
-nav.process()?.kill('SIGKILL')
+await cierra(nav)
 process.exit(0)

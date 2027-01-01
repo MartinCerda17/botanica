@@ -96,6 +96,8 @@ function vuelve() {
   antes = performance.now()
   S.escena('jardin')
   if (PLANTA[id] && M.ficha?.id !== id && !H.guion) M.elige(id)
+  // Mientras tanto pudo girar el celular.
+  M.mideHoja()
   M.encuadra()
   document.querySelector('#ficha .cuerpo')?.focus({ preventScroll: true })
   marca()
@@ -153,17 +155,17 @@ document.addEventListener('keydown', (e) => {
     marca()
   }
 })
-// Con ratón, el nombre aparece al pasar por encima.
-let previo = 0
+// Con ratón, el nombre aparece al detenerse sobre una planta, no al ir pasando.
+let previo = 0, sobre = null, saca = 0
 lienzo.addEventListener('pointermove', (e) => {
   if (modo !== 'jardin' || e.pointerType !== 'mouse' || performance.now() - previo < 90 || !P.listo) return
   previo = performance.now()
-  const n = !e.buttons && M.sobre(e.clientX, e.clientY), t = $('nombre')
+  const n = (!e.buttons && M.sobre(e.clientX, e.clientY)) || null, t = $('nombre')
   lienzo.style.cursor = n ? 'pointer' : ''
-  t.hidden = !n
+  if (n !== sobre) { sobre = n; t.hidden = true; clearTimeout(saca); if (n) saca = setTimeout(() => (t.hidden = false), 260) }
   if (n) { t.textContent = n; t.style.transform = `translate(${Math.min(e.clientX + 16, innerWidth - 190)}px,${e.clientY - 38}px)` }
 })
-lienzo.addEventListener('pointerleave', () => ($('nombre').hidden = true))
+lienzo.addEventListener('pointerleave', () => { clearTimeout(saca); sobre = null; $('nombre').hidden = true })
 // En pantalla táctil, después del toque el navegador inventa un clic. Si el toque abrió una ficha, ese clic caería en sus botones.
 lienzo.addEventListener('touchend', (e) => e.cancelable && e.preventDefault(), { passive: false })
 // ---------- La guía ----------
@@ -220,15 +222,18 @@ const G = recorrido({
   zona: () => M.zona, mes: () => mesDe(P.destino), hora: () => M.hora, estudio: () => modo === 'estudio' && !cambiando && !!E?.listo, abierta: () => !!E?.L?.abierta, pagina: () => H.abierta, edad: () => +(document.querySelector('[data-perilla="vida"]')?.value ?? 1),
 })
 // ---------- Cada cuadro ----------
-let antes = 0, alterno = 0
+let antes = 0, sinTarjeta = false
 function cuadro(ms) {
+  if (sinTarjeta) return
   requestAnimationFrame(cuadro)
+  // Una pantalla de 120 o 144 cuadros pide el doble de trabajo y aquí no se nota: con sesenta se ve igual de suave.
+  if (ms - antes < 9.5) return
   const dt = Math.min((ms - antes) / 1000, 0.185)
   // Con otra hoja encima o la pestaña oculta no se dibuja nada.
   if (H.abierta || document.hidden) { antes = ms; return }
   if (modo === 'estudio') { antes = ms; return E.anima(dt) }
-  // Si nadie toca nada por un minuto, dibuja la mitad de los cuadros y ahorra batería.
-  if (P.cam.ocio > 60 && !M.tour && !M.anda && (alterno ^= 1)) return
+  // Si nadie toca nada, baja a treinta cuadros y ahorra batería.
+  if (P.reposa() && !M.tour && !M.anda && ms - antes < 28) return
   antes = ms
   if (P.anima(dt)) M.cuadro(dt)
 }
@@ -236,6 +241,8 @@ function falla(e, t) { console.error(e); const x = $('entrada'); x.classList.rem
 async function arranca() {
   try { ({ R, foto } = pintor(lienzo)) } catch (e) { return falla(e, 'Para ver el jardín hace falta un navegador con WebGL 2 y aceleración gráfica.') }
   // Si el equipo reinicia la tarjeta de video, lo que se pintó en ella se pierde. La dirección guarda el lugar: se vuelve a cargar.
+  // Mientras, no se dibuja: las mallas ya no tienen copia en la memoria.
+  lienzo.addEventListener('webglcontextlost', () => { sinTarjeta = true })
   lienzo.addEventListener('webglcontextrestored', () => location.reload())
   const x = $('entrada')
   P = parque({ R, foto, lienzo, nivel: nivelDeEquipo(R.getContext()), calma, avisa: deJardin, alTocar: (a, b) => { if (modo === 'jardin' && !H.abierta) { M.para(); M.toca(a, b) } } })
@@ -250,7 +257,7 @@ async function arranca() {
   await P.abre((p) => { x.style.setProperty('--p', p.toFixed(3)); $('entradaTexto').textContent = FRASES[Math.min(3, Math.floor(p * 4))] })
   x.classList.add('sale')
   // El jardín se descubre desde lo alto y la cámara baja hasta los árboles.
-  P.cam.pon({ ...INICIO, d: INICIO.d * 1.3, az: -0.26, inc: INICIO.inc + 0.22 })
+  P.cam.pon({ ...INICIO, d: INICIO.d * 1.3, az: -0.26, inc: INICIO.inc + 0.14 })
   requestAnimationFrame(cuadro)
   setTimeout(S.saluda, 700, 'saludo', 'botanica')
   M.encuadra()

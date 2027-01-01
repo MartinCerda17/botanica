@@ -632,7 +632,7 @@ void main(){vec2 p=gl_FragCoord.xy*k;float f=n(p*vec2(.22,.9))*.5+n(p*vec2(.8,.1
     etiqueta()
     aire.viento.value = 0.7
     camara()
-    await R.compileAsync(S, C)
+    await foto.prepara(S, C)
     if (yo !== turno || !abierto) return
     $('estudio').classList.remove('cambia')
     veloM = 0
