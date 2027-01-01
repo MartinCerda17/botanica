@@ -2,7 +2,7 @@
 import { COLECCIONES, LINAJES, PLANTA, PLANTAS, VISITAS } from './plantas.js'
 import { FUENTES } from './fuentes.js'
 import { PARIENTES } from './parientes.js'
-import { PETALOS } from './plano.js'
+import { PETALOS, VIVERO, dentroVivero } from './plano.js'
 import { MESES, enMes, estado, mesDe, vuelta } from './tiempo.js'
 import { giro } from './vivo/giro.js'
 import { $, I, angosto, btn, calma, conOtro, dedo, esc, ext, formula, foto, icono, sala, unaLuz } from './ui.js'
@@ -17,11 +17,11 @@ const enFlor = (m) => PLANTAS.filter((p) => p.flor && p.meses.flor.includes(m + 
 const FLORES_MES = MESES.map((_, m) => enFlor(m).length), TOPE = Math.max(...FLORES_MES)
 const tipo = (p) => (/Árbol|Palma/.test(p.porte) ? TreePine : p.flor ? Flower2 : Sprout)
 const minuscula = (t) => t[0].toLowerCase() + t.slice(1)
-export const lugar = (id) => { const p = PETALOS.find((q) => q.id === id); return p ? { x: p.x, z: p.z } : { x: 0, z: 0 } }
+export const lugar = (id) => { const p = PETALOS.find((q) => q.id === id); return p ? { x: p.x, z: p.z } : id === 'raras' ? { x: VIVERO.x, z: VIVERO.z } : { x: 0, z: 0 } }
 
 // Cuándo florece, da fruto o cambia de color una planta.
 export function calendario(p, mes = -1) {
-  const f = [['flor', p.flor ? 'Flor' : 'Polen', '#c8466a'], ['fruto', { helechos: 'Esporas', cicadas: 'Conos', coniferas: 'Conos', ginkgos: 'Semillas' }[p.linaje] || 'Fruto', '#d58a1f'], ['otono', 'Otoño', '#b5502a'], ['sinHoja', 'Sin hojas', '#8b8a7c']].filter(([k]) => p.meses[k]?.length)
+  const f = [['flor', p.flor ? 'Flor' : 'Polen', '#c8466a'], ['fruto', { musgos: 'Esporas', helechos: 'Esporas', cicadas: 'Conos', coniferas: 'Conos', gnetofitas: 'Conos', ginkgos: 'Semillas' }[p.linaje] || 'Fruto', '#d58a1f'], ['otono', 'Otoño', '#b5502a'], ['sinHoja', 'Sin hojas', '#8b8a7c']].filter(([k]) => p.meses[k]?.length)
   return `<div class="calendario"><div class="tr cab"><span></span>${MESES.map((m, i) => btn('mes:' + i, m[0], i === mes ? 'hoy' : '', 'Ver ' + minuscula(m))).join('')}</div>${f.map(([k, n, c]) => `<div class="tr" style="--k:${c}"><span>${n}</span>${MESES.map((_, i) => `<i${p.meses[k].includes(i + 1) ? ' class="si"' : ''}></i>`).join('')}</div>`).join('')}<small>Meses habituales: ${esc(p.calendario)}. El clima puede adelantarlos o atrasarlos.</small></div>`
 }
 export const formulaHtml = (f) => `<div class="formula">${formula(f).map((l) => l.map((x) => (x.sexo ? `<span><b>${x.t}</b>${x.sexo}</span>` : `<span><b>${esc(x.t)}</b>${x.d || ''}</span>`)).join('')).join('')}</div>`
@@ -37,7 +37,7 @@ export function mirador({ P, lienzo, nota, avisa, escucha = () => '' }) {
     t.innerHTML = c ? `<div class="ceja"><i></i>${PLANTAS.filter((p) => p.col === zona).length} plantas</div><h1>${c.nombre}</h1><p>${c.idea}</p>` : `<div class="ceja"><i></i>${PLANTAS.length} plantas vivas</div><h1>El jardín en ${minuscula(MESES[m])}</h1><p>${n} ${n === 1 ? 'planta está' : 'plantas están'} en flor</p>`
     if (cruza && !calma) { s.classList.remove('cruza'); void s.offsetWidth; s.classList.add('cruza') }
   }
-  // En una pantalla chica no caben los ocho letreros: esta lista lleva a todas las colecciones.
+  // En una pantalla chica no caben los nueve letreros: esta lista lleva a todas las colecciones.
   $('donde').insertAdjacentHTML('beforeend', `<select id="irA" aria-label="Ir a una colección"><option value="">Colecciones</option>${COLECCIONES.map((c) => `<option value="${c.id}">${c.nombre}</option>`).join('')}</select>`)
   $('irA').addEventListener('change', (e) => { const k = e.target.value; e.target.value = ''; tocado = true; if (k) coleccion(k, 2) })
   // Colección que queda al centro de la vista; desde muy arriba se ve el jardín completo.
@@ -45,6 +45,7 @@ export function mirador({ P, lienzo, nota, avisa, escucha = () => '' }) {
     const a = P.cam.actual, pie = P.cam.modo === 'pie', c = pie ? P.cam.C.position : a
     if (!pie && a.d > 150) return null
     if (Math.hypot(c.x, c.z) < 21) return 'lago'
+    if (dentroVivero(c.x, c.z) || (!pie && a.d < 60 && Math.hypot(c.x - VIVERO.x, c.z - VIVERO.z) < 12)) return 'raras'
     let q = null, k = pie ? 46 : 52
     for (const p of PETALOS) { const d = Math.hypot(p.x - c.x, p.z - c.z); if (d < k) ((k = d), (q = p.id)) }
     return q
@@ -81,7 +82,7 @@ export function mirador({ P, lienzo, nota, avisa, escucha = () => '' }) {
   function tira() {
     const m = mesDe(P.mes), b = document.querySelector('.solapas')
     b.innerHTML = [['flor', 'En flor', FLORES_MES[m]], ['fruto', 'Con fruto', conFruto(m).length], ['todas', 'Todas', '']].map(([k, t, n]) => btn('solapa:' + k, t + (n === '' ? '' : ` <b>${n}</b>`), '', '', solapa === k)).join('')
-    $('tira').innerHTML = lista().map((p) => btn('planta:' + p.id, foto(p) + '<span>' + conOtro(p) + '</span>', 'mini', conOtro(p), ficha?.id === p.id).replace('<button', `<button style="--c:${COL[p.col].col}"`)).join('') || '<p style="padding:14px 8px;color:var(--tenue)">Este mes casi todo descansa. Mueve el calendario hacia la primavera.</p>'
+    $('tira').innerHTML = lista().map((p) => btn('planta:' + p.id, foto(p, 'tira') + '<span>' + conOtro(p) + '</span>', 'mini', conOtro(p), ficha?.id === p.id).replace('<button', `<button style="--c:${COL[p.col].col}"`)).join('') || '<p style="padding:14px 8px;color:var(--tenue)">Este mes casi todo descansa. Mueve el calendario hacia la primavera.</p>'
     centra()
   }
   function centra() { const s = document.querySelector('.mini[aria-pressed="true"]'), b = $('tira'); if (s) b.scrollTo({ left: s.offsetLeft - b.offsetLeft - b.clientWidth / 2 + s.offsetWidth / 2, behavior: calma ? 'auto' : 'smooth' }) }
@@ -120,13 +121,13 @@ export function mirador({ P, lienzo, nota, avisa, escucha = () => '' }) {
       const c = COLECCIONES[i], p = c ? null : PLANTAS[i - COLECCIONES.length]
       el.style.setProperty('--c', (c || COL[p.col]).col)
       const o = c && lugar(c.id)
-      return { el, c, p, a: 0, w: el.offsetWidth, h: el.offsetHeight, x: 0, y: 0, q: c && { x: o.x, z: o.z, alto: { mundo: 20, selva: 17, bosque: 15, flor: 11 }[c.id] || 4 } }
+      return { el, c, p, a: 0, w: el.offsetWidth, h: el.offsetHeight, x: 0, y: 0, q: c && { x: o.x, z: o.z, alto: { mundo: 20, selva: 17, bosque: 15, flor: 11, raras: 6 }[c.id] || 4 } }
     })
   }
   // Desde lejos se leen las colecciones; al acercarse, el nombre de cada planta. Si dos se enciman queda la más cercana.
   function coloca(dt) {
     const w = lienzo.clientWidth, h = lienzo.clientHeight, pie = P.cam.modo === 'pie', a = P.cam.actual, mov = angosto(), fw = ficha && !mov ? $('ficha').offsetWidth + 14 : 0, puestos = [], cam = P.cam.C.position
-    const y0 = $('cabeza').offsetHeight, y1 = h - (ficha && mov ? $('ficha').offsetHeight : $('muelle').offsetHeight + 12), dq = $('donde'), mq = $('mando').getBoundingClientRect(), lejos = !pie && a.d > 118
+    const y0 = $('cabeza').offsetHeight, y1 = h - (ficha && mov ? $('ficha').offsetHeight : $('muelle').offsetHeight + 12), dq = $('donde'), mq = $('mando').getBoundingClientRect(), gq = $('giro').getBoundingClientRect(), lejos = !pie && a.d > 118
     // Hasta dónde llegan el título y la lista de colecciones. «tapa» da la orilla que hay que librar, o cero.
     const cajas = [...dq.children].filter((e) => e.offsetWidth).map((e) => [dq.offsetLeft + e.offsetLeft + e.offsetWidth + 10, dq.offsetTop + e.offsetTop + e.offsetHeight + 6]), tapa = (u, v, r) => cajas.reduce((X, [x, y]) => (v > dq.offsetTop && v - r.h < y && u - r.w * 0.5 < x ? Math.max(X, x) : X), 0)
     // Las plantas se buscan por turnos: cada cuadro revisa unas cuantas.
@@ -148,7 +149,7 @@ export function mirador({ P, lienzo, nota, avisa, escucha = () => '' }) {
         const x = tapa(u, v, r); if (x) u = x + r.w * 0.5
         if (Math.abs(u - s.x) > r.w * 0.7) continue
       }
-      if (!s.ve || v - r.h < y0 || v > y1 || u < m || u > w - fw - m || tapa(u, v, r) || (u + r.w * 0.5 > mq.left - 6 && v > mq.top - 6 && v - r.h < mq.bottom + 6)) continue
+      if (!s.ve || v - r.h < y0 || v > y1 || u < m || u > w - fw - m || tapa(u, v, r) || (u + r.w * 0.5 > mq.left - 6 && v > mq.top - 6 && v - r.h < mq.bottom + 6) || (u - r.w * 0.5 < gq.right + 6 && v > gq.top - 6 && v - r.h < gq.bottom + 6)) continue
       r.x = u; r.y = v; r.ve = 1
     }
     let n = 0
@@ -182,14 +183,14 @@ export function mirador({ P, lienzo, nota, avisa, escucha = () => '' }) {
     <dl class="datos"><dt>Origen</dt><dd>${p.origen}</dd><dt>Altura</dt><dd>${p.altura}</dd><dt>Vida</dt><dd>${p.vida}</dd><dt>Familia</dt><dd>${p.familia}</dd></dl>
     <h4>Hoja</h4><p>${p.hoja}</p>
     ${p.flor ? `<h4>Flor</h4>${formulaHtml(p.flor.formula)}<p>${p.flor.texto}</p>` : ''}
-    ${p.fruto ? `<h4>${p.linaje === 'helechos' ? 'Reproducción' : ['cicadas', 'coniferas', 'ginkgos'].includes(p.linaje) ? 'Semillas' : 'Fruto: ' + minuscula(p.fruto.tipo)}</h4><p>${p.fruto.texto}</p>` : ''}
-    <h4>¿Quién lleva su ${p.linaje === 'helechos' ? 'espora' : 'polen'}?</h4><div class="fichas">${(p.visita || []).map((v) => `<span class="fichita">${VISITAS[v]}</span>`).join('') || 'No encontramos una fuente que lo confirme.'}</div>
+    ${p.fruto ? `<h4>${/helechos|musgos/.test(p.linaje) ? 'Reproducción' : ['cicadas', 'coniferas', 'gnetofitas', 'ginkgos'].includes(p.linaje) ? 'Semillas' : 'Fruto: ' + minuscula(p.fruto.tipo)}</h4><p>${p.fruto.texto}</p>` : ''}
+    <h4>${p.linaje === 'musgos' ? '¿Quién la ayuda?' : `¿Quién lleva su ${p.linaje === 'helechos' ? 'espora' : 'polen'}?`}</h4><div class="fichas">${(p.visita || []).map((v) => `<span class="fichita">${VISITAS[v]}</span>`).join('') || 'No encontramos una fuente que lo confirme.'}</div>
     <h4>¿Sabías que…?</h4><ul>${p.saber.map((s) => `<li>${s}</li>`).join('')}</ul>
     ${p.cuidado ? `<h4>Cuidado</h4><p>${p.cuidado}</p>` : ''}
     <details class="piensa"><summary>${I(Lightbulb, 18)}<span>${p.pregunta[0]}<small>Toca para ver la respuesta</small></span></summary><p>${p.pregunta[1]}</p></details>
     <h4>${l[0]}</h4><p>${l[1]}.</p>
     ${pr.length ? `<h4>Sus parientes de la época de los dinosaurios</h4><div class="fichas">${pr.map(([id, n]) => `<a class="fichita" href="${sala('mesozoico', 'planta/' + id)}">${n}</a>`).join('')}</div>` : ''}
-    <div class="pie">${f ? ext('Fuente: ' + f[0], f[1]) + (f[2] ? ' · ' + ext(f[2], f[3]) : '') : ''}</div>`
+    <div class="pie">${f ? ext('Fuente: ' + f[0], f[1]) + (f[2] ? ' · ' + ext(f[2], f[3]) : '') + (f[4] ? ' · ' + ext(f[4], f[5]) : '') : ''}</div>`
   }
   function encuadra() {
     if (!ficha) return P.cam.corre(0, 0)
@@ -247,7 +248,7 @@ export function mirador({ P, lienzo, nota, avisa, escucha = () => '' }) {
     botones()
   }
   function mira(id) { para(); cierra(false); P.cam.vista('aire'); encuadra(); P.elige(P.ejemplar(id)) }
-  function coleccion(id, dura = 2.6) { const q = lugar(id); para(); cierra(false); P.cam.vuela({ ...q, d: id === 'lago' ? 58 : 82, inc: 0, fija: 0 }, dura) }
+  function coleccion(id, dura = 2.6) { const q = lugar(id); para(); cierra(false); P.cam.vuela({ ...q, d: id === 'lago' ? 58 : id === 'raras' ? 26 : 82, inc: 0, fija: 0 }, dura) }
   function general(dura = 2.6) { para(); cierra(false); P.cam.vuela({ ...INICIO }, dura) }
 
   // ---------- Tocar el jardín ----------

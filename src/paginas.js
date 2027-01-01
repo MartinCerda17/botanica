@@ -15,7 +15,7 @@ const img = (ruta, alt = '') => `<img src="${ruta}.webp" alt="${alt}" loading="l
 
 export function paginas({ alCambiar, voz, actua, nota, mes }) {
   const D = $('pagina'), fuera = ['lienzo', 'jardin', 'estudio']
-  let abierta = null, vivo = null, lugar = 0
+  let abierta = null, vivo = null, lugar = 0, tocada = ''
   function monta(n, html, k) {
     vivo?.para?.()
     vivo = null
@@ -25,7 +25,9 @@ export function paginas({ alCambiar, voz, actua, nota, mes }) {
     D.setAttribute('aria-label', { herbario: 'Herbario', laboratorio: 'Laboratorio', clase: 'Clase', fuentes: 'Fuentes' }[n])
     D.innerHTML = `<div class="hojaP">${html}</div>`
     if (!D.open) D.show()
-    D.scrollTop = 0
+    D.scrollTop = n === 'herbario' ? lugar : 0
+    // La altura de lo que aún no se ve es estimada: se busca la planta que se tocó y no solo el lugar.
+    if (n === 'herbario' && lugar) { const f = () => D.querySelector(`.pliego[data-ir="${tocada}"]`)?.scrollIntoView({ block: 'center', behavior: 'instant' }); f(); requestAnimationFrame(f) }
     document.body.classList.add('enPagina')
     for (const x of fuera) $(x).inert = true
     const h = D.querySelector('h1')
@@ -38,6 +40,7 @@ export function paginas({ alCambiar, voz, actua, nota, mes }) {
     if (!abierta) return
     vivo?.para?.()
     vivo = null
+    if (abierta === 'herbario') lugar = D.scrollTop
     abierta = null
     D.close()
     // El teclado sigue desde el menú y no desde el principio de la página.
@@ -50,6 +53,7 @@ export function paginas({ alCambiar, voz, actua, nota, mes }) {
   addEventListener('keydown', (e) => { if (e.key === 'Escape' && abierta) { e.preventDefault(); abierta === 'laboratorio' && vivo?.sub ? lab() : cierra() } })
 
   // ---------- Herbario ----------
+  D.addEventListener('click', (e) => { const b = abierta === 'herbario' && e.target.closest('.pliego'); if (b) tocada = b.dataset.ir }, true)
   const F = { orden: 'coleccion', filtro: 'todas', busca: '' }
   const FILTROS = [['todas', 'Todas', () => true], ['arbol', 'Árboles', (p) => /Árbol|Palma/.test(p.porte)], ['flor', () => 'En flor en ' + MESES[mes()].toLowerCase(), (p) => p.flor && p.meses.flor.includes(mes() + 1)], ['mexico', 'De México', (p) => /México|Sonora|Mesoamérica/.test(p.origen) || ['encino', 'ceiba', 'mangle'].includes(p.id)], ['come', 'Se comen', (p) => p.come]]
   const ejemplar = (p, hechas) => btn('planta:' + p.id, `<i class="mancha"></i>${foto(p)}<b>${conOtro(p)}</b><em>${p.cientifico}</em>${p.flor && p.meses.flor.includes(mes() + 1) ? '<small class="florece">En flor</small>' : ''}${hechas.has(p.id) ? `<small class="ya" title="Ya la conociste">${I(Check, 13)}</small>` : ''}`, 'pliego', '').replace('<button', `<button style="--c:${COLOR[p.col]}"`)
@@ -61,7 +65,7 @@ export function paginas({ alCambiar, voz, actua, nota, mes }) {
     if (F.orden === 'altura') return `<section class="grupoH">${serie([...l].sort((a, b) => a.nombre.localeCompare(b.nombre, 'es')))}</section>`
     // Árbol de parentesco: cada nudo es un invento que heredaron todas las que nacen de él.
     const rama = (k) => { const q = l.filter((p) => p.linaje === k); return q.length ? `<div class="rama"><header><h2>${LINAJES[k][0]}</h2><p>${LINAJES[k][1]}</p></header>${serie(q)}</div>` : '' }, nudo = (t, d, dentro) => (dentro ? `<div class="nudo"><p class="invento"><b>${t}</b> ${d}</p>${dentro}</div>` : '')
-    return `<div class="parentesco">${nudo('Tubos para el agua', 'Todas estas plantas tienen conductos que la llevan de la raíz a la punta. Así pudieron crecer altas.', rama('helechos') + nudo('Semillas', 'Una plantita con alimento y abrigo: ya no hace falta una gota de agua para reproducirse.', nudo('Semillas al descubierto', 'Crecen en conos o en la punta de un tallito, sin fruto.', rama('cicadas') + rama('ginkgos') + rama('coniferas')) + nudo('Flores y frutos', 'La semilla crece guardada en un ovario. Son casi nueve de cada diez especies de plantas terrestres.', rama('basales') + rama('monocotiledoneas') + rama('eudicotiledoneas'))))}</div>`
+    return `<div class="parentesco">${rama('musgos')}${nudo('Tubos para el agua', 'Estas plantas tienen conductos con paredes reforzadas que la llevan de la raíz a la punta. Así pudieron crecer altas.', rama('helechos') + nudo('Semillas', 'Una plantita con alimento y abrigo: ya no hace falta una gota de agua para reproducirse.', nudo('Semillas al descubierto', 'Crecen en conos o en la punta de un tallito, sin fruto.', rama('cicadas') + rama('ginkgos') + rama('coniferas') + rama('gnetofitas')) + nudo('Flores y frutos', 'La semilla crece guardada en un ovario. Son casi nueve de cada diez especies de plantas terrestres.', rama('basales') + rama('monocotiledoneas') + rama('eudicotiledoneas'))))}</div>`
   }
   function herbario() {
     const n = new Set(vistas.lista().filter((id) => PLANTA[id])).size

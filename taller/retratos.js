@@ -5,6 +5,7 @@ import { FRUTOS, dibujaFruto } from '../src/vivo/fruto.js'
 import { ANTIGUAS } from '../src/vivo/antiguas.js'
 import { ESPECIES } from '../src/vivo/especies.js'
 import { JARDIN, calidad } from '../src/vivo/jardin.js'
+import '../src/nuevas/indice.js'
 import * as T from 'three'
 import { Malla, coloca, semilla } from '../src/vivo/base.js'
 import { tejido } from '../src/vivo/materia.js'
@@ -17,10 +18,12 @@ import { hoja } from '../src/vivo/hoja.js'
 const E = retratista()
 calidad.fino = 0.8
 const webp = (c, q = 0.8) => c.toDataURL('image/webp', q)
+const chica = (g, w, h, q) => { const c = document.createElement('canvas'), x = c.getContext('2d'); c.width = w; c.height = h; x.imageSmoothingQuality = 'high'; x.drawImage(g, 0, 0, w, h); return webp(c, q) }
 window.planta = (id) => {
-  const p = PLANTA[id], sp = JARDIN[p.modelo] || ESPECIES[p.modelo] || ANTIGUAS[p.modelo], flor = p.flor && !['palma', 'platano', 'maiz', 'arce', 'naranjo', 'manzano', 'mango', 'aguacate', 'cacao', 'jitomate', 'chile', 'calabaza', 'fresa', 'pina', 'encino', 'sauce', 'abedul', 'zanahoria', 'mangle', 'baobab', 'cafe', 'tejocote', 'tule', 'liquidambar'].includes(p.modelo)
-  // Las 74 cuentan para la primera visita: con 0.62 no se nota y pesan una cuarta parte menos.
-  return webp(E.retrata(sp, { ancho: 360, alto: 300, piso: true, prepara: (e) => e.temporada.value.set(1, flor ? 1 : 0, 0, flor ? 0 : 1) }), 0.62)
+  const p = PLANTA[id], sp = JARDIN[p.modelo] || ESPECIES[p.modelo] || ANTIGUAS[p.modelo], flor = p.flor && !['palma', 'platano', 'maiz', 'arce', 'naranjo', 'manzano', 'mango', 'aguacate', 'cacao', 'jitomate', 'chile', 'calabaza', 'fresa', 'pina', 'encino', 'sauce', 'abedul', 'zanahoria', 'mangle', 'baobab', 'cafe', 'tejocote', 'tule', 'liquidambar', 'sandia', 'papaya', 'vid', 'olivo', 'cacahuate', 'hule'].includes(p.modelo)
+  // Dos tamaños: la grande baja al abrir el Herbario; la chica, para la tira del jardín, cuenta en la primera visita.
+  const g = E.retrata(sp, { ancho: 660, alto: 550, piso: true, prepara: (e) => e.temporada.value.set(1, flor ? 1 : 0, 0, flor ? 0 : 1) })
+  return [chica(g, 330, 275, 0.55), chica(g, 150, 125, 0.6)]
 }
 window.flor = (id) => webp(E.retrata({ alto: 0.9, semilla: 5, cuerpo: (M, r) => dibujaFlor(M, id === 'inventada' ? definicion() : id, r, { fino: 1 }) }, { ancho: 300, alto: 300, piso: false, alzado: 0.75, margen: 0.05, expo: 0.92 }))
 window.fruto = (id, corte) => webp(E.retrata({ alto: 1, semilla: 5, cuerpo: (M, r) => M.con(coloca([0, 0.5, 0], [0, 1, FRUTOS[id].corte === 'ancho' && corte ? 1.1 : 0.12]), () => dibujaFruto(M, id, r, { corte })) }, { ancho: 260, alto: 260, piso: false, giro: corte ? 0.15 : 0.6, alzado: 0.14, margen: 0.05, expo: 1.02 }))

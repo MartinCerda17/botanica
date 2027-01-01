@@ -31,7 +31,7 @@ async function dedo() {
   try {
     assert.equal(await di(() => getComputedStyle(document.getElementById('entrada')).pointerEvents), 'none', 'la pantalla de carga atrapa los toques')
     // A todas las colecciones se llega desde la lista, aunque su letrero no quepa.
-    const l = await di(() => [...document.querySelectorAll('#irA option')].map((o) => o.value).filter(Boolean)); assert.equal(l.length, 8)
+    const l = await di(() => [...document.querySelectorAll('#irA option')].map((o) => o.value).filter(Boolean)); assert.equal(l.length, 9)
     for (const k of l) { await p.select('#irA', k); await hasta((k) => jardin.M.zona === k && !jardin.P.cam.volando, k); assert.equal(await di(() => document.getElementById('irA').value), '') }
     // El toque que abre una ficha no aprieta también lo que apareció debajo del dedo.
     await haz('coleccion:selva', 100); await hasta(quieta); await espera(300)

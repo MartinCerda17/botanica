@@ -259,6 +259,8 @@ button.fichita:hover, a.fichita:hover { background: color-mix(in srgb, var(--c) 
   #cabeza nav button, .liso, .solapas button, .redondo, .laminas button, .calendario .cab button { position: relative }
   .laminas button { height: 42px } #cabeza .redondo { width: 42px; height: 42px } .tope .redondo + .redondo { margin-left: 10px }
   #cabeza nav button::after, .liso::after, .solapas button::after, .redondo::after, .laminas button::after, .calendario .cab button::after { content: ''; position: absolute; left: 50%; top: 50%; width: max(100%, 44px); height: max(100%, 44px); translate: -50% -50% }
+  /* Doce meses en una fila: cada uno crece hacia arriba y abajo, sin tapar al de junto. */
+  .calendario .cab button::after { width: calc(100% + 2px) }
 }
 /* El nombre del botón se ve donde cabe; donde no, lo dicen los lectores de pantalla. */
 @media (min-width: 901px) and (min-height: 551px), (min-width: 561px) and (max-aspect-ratio: 9/11) {
@@ -277,7 +279,7 @@ button.fichita:hover, a.fichita:hover { background: color-mix(in srgb, var(--c) 
 #estudia > p { max-width: 42ch; margin-bottom: 9px }
 #estudia > p:first-child { margin-top: 18px }
 .laminas { display: flex; gap: 3px; padding: 4px; border-radius: 26px; background: #1c392b12; margin-top: 18px; width: max-content; max-width: 100% }
-.laminas button { height: 38px; padding: 0 15px; border-radius: 21px; font-weight: 650; font-size: 14.5px; color: var(--tenue); white-space: nowrap }
+.laminas button { height: 38px; padding: 0 12px; border-radius: 21px; font-weight: 650; font-size: 14.5px; color: var(--tenue); white-space: nowrap }
 .laminas button:not([aria-pressed='true']):hover { color: var(--tinta) }
 .laminas [aria-pressed='true'] { background: var(--tinta); color: var(--papel) }
 .perilla { display: block; margin: 17px 0 4px; max-width: 400px }

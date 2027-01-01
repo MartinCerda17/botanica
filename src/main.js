@@ -74,7 +74,7 @@ async function estudia(id, lamina) {
   cuerpo.classList.replace('enJardin', 'enEstudio')
   $('jardin').hidden = true
   P.cam.activa = false
-  await E.abre(id, { lamina, mes: P.mes })
+  await E.abre(id, { lamina, mes: P.destino })
   S.escena('estudio')
   if (PLANTA[id]) vistas.pon(id)
   cambiando = false
@@ -95,7 +95,7 @@ function vuelve() {
   P.velo = 0
   antes = performance.now()
   S.escena('jardin')
-  if (PLANTA[id] && M.ficha?.id !== id && !H.guion) M.elige(id, { vuela: false })
+  if (PLANTA[id] && M.ficha?.id !== id && !H.guion) M.elige(id)
   M.encuadra()
   document.querySelector('#ficha .cuerpo')?.focus({ preventScroll: true })
   marca()
@@ -124,7 +124,7 @@ const ORDEN = {
   planta(id) { M.para(); if (H.abierta) H.cierra(); if (modo === 'estudio') vuelve(); M.elige(id) },
   // En una clase guiada la cámara va a la planta sin abrir su ficha.
   mira(id) { if (H.abierta) H.cierra(); if (modo === 'estudio') vuelve(); M.mira(id) },
-  estudia(k) { const [id, l] = k.split('.'); if (H.abierta) H.cierra(); if (modo === 'estudio') return E.id === id ? l && E.lamina !== l && E.pon(l) : E.abre(id, { lamina: l, mes: P.mes }); estudia(id, l) },
+  estudia(k) { const [id, l] = k.split('.'); if (H.abierta) H.cierra(); if (modo === 'estudio') return E.id === id ? l && E.lamina !== l && E.pon(l) : E.abre(id, { lamina: l, mes: P.destino }); estudia(id, l) },
   coleccion: (k) => { if (H.abierta) H.cierra(); if (modo === 'estudio') vuelve(); M.coleccion(k) },
   vuelve, cierra: () => { M.para(); M.cierra() }, asa: () => M.asa(), otra: () => M.otra(), azar: () => M.azar(), solapa: (k) => M.solapa(k), florece: () => M.florece(),
   mas: () => P.cam.acerca(0.72), menos: () => P.cam.acerca(1 / 0.72), cenital: () => { M.para(); M.vista('cenital') }, pie: () => { M.para(); M.vista('pie') },
@@ -202,7 +202,7 @@ const G = recorrido({
     const yo = ++vez
     await hasta(() => !cambiando); if (yo !== vez) return
     if (H.guion) H.actua('saleClase'); if (H.abierta) H.cierra()
-    const p = PLANTA[modo === 'estudio' ? E.id : M.ficha?.id], id = p && laminasDe(p).includes(l) ? p.id : 'maracuya', a = { lamina: l, mes: P.mes }
+    const p = PLANTA[modo === 'estudio' ? E.id : M.ficha?.id], id = p && laminasDe(p).includes(l) ? p.id : 'maracuya', a = { lamina: l, mes: P.destino }
     await (modo !== 'estudio' ? estudia(id, l) : E.id === id ? E.pon(l) : E.abre(id, a))
     if (yo === vez && l === 'flor' && !E.L?.puede) await E.abre('maracuya', a)
     await hasta(() => yo !== vez || E.listo)
@@ -235,6 +235,8 @@ function cuadro(ms) {
 function falla(e, t) { console.error(e); const x = $('entrada'); x.classList.remove('sale'); x.querySelector('span').innerHTML = t + ` <a href="${portal}">Volver al museo</a>` }
 async function arranca() {
   try { ({ R, foto } = pintor(lienzo)) } catch (e) { return falla(e, 'Para ver el jardín hace falta un navegador con WebGL 2 y aceleración gráfica.') }
+  // Si el equipo reinicia la tarjeta de video, lo que se pintó en ella se pierde. La dirección guarda el lugar: se vuelve a cargar.
+  lienzo.addEventListener('webglcontextrestored', () => location.reload())
   const x = $('entrada')
   P = parque({ R, foto, lienzo, nivel: nivelDeEquipo(R.getContext()), calma, avisa: deJardin, alTocar: (a, b) => { if (modo === 'jardin' && !H.abierta) { M.para(); M.toca(a, b) } } })
   M = mirador({ P, lienzo, nota, avisa: deJardin, escucha: S.boton })

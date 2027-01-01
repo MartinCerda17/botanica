@@ -1,8 +1,8 @@
 import { DORADO, PI, TAU, abs, cos, exp, floor, hypot, limita, max, mezcla, min, pow, semilla, sin, sqrt, suave, tono } from './vivo/base.js'
 // Corte transversal del tallo, pintado punto por punto según cómo crece cada planta.
 // tipo: anillos (árboles), haces (palmas y maíz), vainas (plátano), helecho, esponja (baobab), costillas (cactus).
-const A = (claro, oscuro, corazon, duramen = 0.6, n = 34, marca = 1) => ({ tipo: 'anillos', claro, oscuro, corazon, duramen, n, marca })
-const C = (n, claro, orilla, hueco = 0, r = 0.68, lados = 0) => ({ tipo: 'corona', n, claro, orilla, hueco, r, lados }), H = (n, fondo, orilla) => ({ tipo: 'haces', n, fondo, haz: '#5f7f38', orilla, tierno: true })
+export const A = (claro, oscuro, corazon, duramen = 0.6, n = 34, marca = 1) => ({ tipo: 'anillos', claro, oscuro, corazon, duramen, n, marca })
+export const C = (n, claro, orilla, hueco = 0, r = 0.68, lados = 0) => ({ tipo: 'corona', n, claro, orilla, hueco, r, lados }), H = (n, fondo, orilla) => ({ tipo: 'haces', n, fondo, haz: '#5f7f38', orilla, tierno: true })
 export const TALLO = {
   ahuehuete: A('#e2bd85', '#a9713c', '#b67a4a', 0.68, 60), sauce: A('#ead8b6', '#bd9a68', '#c79a72', 0.5, 24), encino: A('#dcbc8a', '#a77a45', '#a8754a', 0.66, 44), pino: A('#edcf98', '#b97a38', '#cf9150', 0.5, 40), oyamel: A('#efdcb4', '#c09a63', '#d9b987', 0.4, 38),
   colorin: A('#efe4c6', '#d3bd8c', '#e2cfa2', 0.3, 18, 0.4), ceiba: A('#e8d5b0', '#c4a273', '#cfae82', 0.3, 30, 0.35), cacao: A('#e6c9a0', '#b98a5c', '#b5835c', 0.5, 20, 0.4), mangle: A('#dfb08a', '#a9643f', '#a2553a', 0.66, 26, 0.45), jacaranda: A('#eedfbe', '#cdb283', '#d9bf95', 0.4, 26, 0.6), framboyan: A('#ecdcae', '#cbae72', '#c79a62', 0.45, 24, 0.5),
@@ -31,7 +31,8 @@ const EXPLICA = {
   medula: ['Un tronco con corazón blando', 'Tiene muy poca madera. El centro es una médula grande que guarda almidón, y por fuera lo protegen las bases duras de sus hojas viejas.'],
   costillas: ['Un tanque de agua', 'Casi todo el interior es tejido que guarda agua. El tallo se hincha cuando llueve y se encoge en la sequía; donde hay costillas, se abren como acordeón.'],
 }
-export const explica = (id) => { const t = TALLO[id], [n, d] = EXPLICA[t.medula ? 'medula' : t.tipo === 'anillos' && t.marca < 0.7 ? 'suaves' : t.tipo]; return [n, d.call ? d(t) : d] }
+// Una planta puede traer su propia explicación en `dice`, sus propias `marcas`, otro nombre para alguna (`rot`), de quién es la historia que cuentan los anillos (`quien`), y con `sin` no lleva lámina de tallo.
+export const explica = (id) => { const t = TALLO[id], [n, d] = t.dice || EXPLICA[t.medula ? 'medula' : t.tipo === 'anillos' && t.marca < 0.7 ? 'suaves' : t.tipo]; return [n, d.call ? d(t) : d] }
 const ruido = (x, y) => { const s = sin(x * 127.1 + y * 311.7) * 43758.5453; return s - floor(s) }
 const suaveR = (x, y) => { const i = floor(x), j = floor(y), u = x - i, v = y - j, a = u * u * (3 - 2 * u), b = v * v * (3 - 2 * v); return mezcla(mezcla(ruido(i, j), ruido(i + 1, j), a), mezcla(ruido(i, j + 1), ruido(i + 1, j + 1), a), b) }
 export function rodaja(id, corteza, lado = 1024) {
@@ -95,15 +96,16 @@ export function rodaja(id, corteza, lado = 1024) {
   }
   // Dónde pasa de verdad un anillo: el tronco no es un círculo perfecto.
   const donde = (z, a) => { let R = z; for (let i = 0; i < 4; i++) R = z / (1 + 0.022 * sin(a * 3 + 1.2) * (1 - R) * 3 + 0.05 * (suaveR(cos(a) * 3 + 9, sin(a) * 3 + 9) - 0.5) * (1 - R * R)); return R }
-  const en = (n, R, a) => ({ n, r: R, a }), P = q.medula ? [en('Bases de hojas viejas', (1 + B) / 2, -0.35), en('Anillo de madera', (q.medula + B) / 2, 2.7), en('Médula: guarda almidón', q.medula * 0.5, 0.5)]
+  const en = (n, R, a) => ({ n, r: R, a }), P = q.marcas ? q.marcas.map((m) => en(...m)) : q.medula ? [en('Bases de hojas viejas', (1 + B) / 2, -0.35), en('Anillo de madera', (q.medula + B) / 2, 2.7), en('Médula: guarda almidón', q.medula * 0.5, 0.5)]
     : q.tipo === 'anillos' ? [en('Corteza: su protección', (1 + B) / 2, -0.35), en('Cámbium: aquí crece cada año', B, 0.25), en('Albura: sube el agua', (q.duramen + 1) * 0.5 * B, 2.6), en('Duramen: sostiene al árbol', q.duramen * 0.6 * B, 3.6), en('Médula', 0.005, 0)]
     : q.tipo === 'esponja' ? [en('Corteza lisa: se repara sola', (1 + B) / 2, -0.35), en('Madera blanda llena de agua', 0.5, 2.8)]
     : q.tipo === 'haces' ? [en(id === 'maiz' ? 'Corteza verde de la caña' : q.tierno ? 'Epidermis: su piel' : 'Corteza', (1 + B) / 2, -0.3), en('Haz: unos tubos suben agua y otros reparten azúcar', q.hueco ? 0.76 : 0.62, 2.7), en(q.hueco ? 'Centro hueco: ligero y resistente' : 'Tejido de relleno', 0.2, 0.4)]
     : q.tipo === 'corona' ? [en('Epidermis: su piel', (1 + B) / 2, -0.35), en(q.doble ? 'Haz: agua en medio, azúcar a los dos lados' : 'Haz: agua por dentro, azúcar por fuera', q.r, 2.75), en(q.hueco ? 'Centro hueco' : 'Médula: guarda agua', q.hueco ? q.hueco * 0.5 : 0.25, 0.5)]
     : q.tipo === 'raiz' ? [en('Piel', 0.975, -0.35), en('Floema: guarda el azúcar', 0.72, 2.7), en('Xilema: sube el agua', 0.22, 0.45)]
-    : q.tipo === 'canales' ? [en('Epidermis', (1 + B) / 2, -0.35), en('Canales de aire', q.canales[0][1] || 0.2, 0.785), en(id === 'nenufar' ? 'Canales pequeños' : 'Un canal por cada costilla', q.canales[1][1], 2.75)]
+    : q.tipo === 'canales' ? [en('Epidermis', (1 + B) / 2, -0.35), en('Canales de aire', q.canales[0][1] || 0.2, 0.785), en(q.costillas ? 'Un canal por cada costilla' : 'Canales pequeños', q.canales[1][1], 2.75)]
     : q.tipo === 'vainas' ? [en('Base de una hoja', 0.86, -0.4), en('Canales con aire', 0.6, 2.7), en('Por aquí sube la flor', 0.03, 0.4)]
     : q.tipo === 'helecho' ? [en('Funda de raicillas', (1 + B) / 2, -0.3), en('Banda dura que sostiene', 0.7, 2.7), en('Centro blando', 0.15, 0.4)]
     : [en('Piel con cera: casi no deja salir el agua', 0.985, -0.35), ...(id === 'nopal' ? [] : [en(q.leña ? 'Costillas de madera' : 'Cilindro que conduce', 0.42, 2.6)]), en('Tejido que guarda agua', 0.68, 0.5)]
+  for (const k in q.rot) P[k].n = q.rot[k]
   return { canvas: c, donde, partes: P, radios: q.tipo === 'anillos' && !q.medula ? radios : [], secos, B, tipo: q.tipo, lados: q.lados || 0, costillas: q.tipo === 'costillas' ? q.n : q.costillas || 0 }
 }

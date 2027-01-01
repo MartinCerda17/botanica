@@ -1,0 +1,10 @@
+import lago from './lago.js'
+import bosque from './bosque.js'
+import selva from './selva.js'
+import flor from './flor.js'
+import mundo from './mundo.js'
+import desierto from './desierto.js'
+import flores from './flores.js'
+import raras from './raras.js'
+import huerto from './huerto.js'
+export const GRUPOS = [lago, bosque, selva, flor, mundo, desierto, flores, raras, huerto]

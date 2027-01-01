@@ -5,7 +5,7 @@ export const CLASES = [
   {
     id: 'partes', nombre: 'Las partes de una planta', para: '1.º a 3.º de primaria', min: 25, foto: 'plantas/jitomate', idea: 'Raíz, tallo, hoja, flor y fruto: cada parte tiene un trabajo.',
     pasos: [
-      paso('estudia:jitomate.planta', 'Una planta completa', 'Este corte deja ver lo que hay bajo la tierra. Pidan a alguien que señale raíz, tallo, hojas y frutos.', '¿Qué parte no vemos cuando caminamos por un jardín?', 'La raíz. Sostiene a la planta y bebe agua con minerales.'),
+      paso(['mes:7', 'estudia:jitomate.planta'], 'Una planta completa', 'Este corte deja ver lo que hay bajo la tierra. Pidan a alguien que señale raíz, tallo, hojas y frutos.', '¿Qué parte no vemos cuando caminamos por un jardín?', 'La raíz. Sostiene a la planta y bebe agua con minerales.'),
       paso('estudia:jitomate.tallo', 'El tallo por dentro', 'Cada punto del anillo es un manojo de tubos: unos suben el agua y otros reparten el azúcar.', '¿Qué pasaría si se aplasta el tallo?', 'El agua ya no sube y las hojas se marchitan.'),
       paso('estudia:jitomate.hoja', 'La hoja', 'Con luz, agua y aire fabrica azúcar. Busquen el nervio central de cada hojita.', '¿Por qué casi todas las hojas son verdes?', 'Por la clorofila, el pigmento que atrapa la luz.'),
       paso('estudia:jitomate.flor', 'La flor', 'Cuenten los pétalos y busquen el cono amarillo: ahí está el polen.', '¿Para qué le sirve a la planta que la visite un abejorro?', 'Su zumbido sacude la flor y suelta el polen. El jitomate puede polinizarse solo, pero necesita que el abejorro o el viento lo sacudan.'),

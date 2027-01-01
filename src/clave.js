@@ -1,3 +1,4 @@
+import { junta } from './nuevas/datos.js'
 // Clave para reconocer hojas. Cada rasgo se comprueba a simple vista en la hoja dibujada.
 export const RASGOS = {
   forma: ['¿Cómo es la hoja?', { aguja: 'Delgada: aguja o escama', lamina: 'Una sola pieza ancha', dedos: 'Tres hojitas, o varias como dedos', pluma: 'Muchas hojitas en fila, como pluma' }],
@@ -10,6 +11,7 @@ export const RASGOS = {
 const lam = (nervios, borde, ancho) => ({ forma: 'lamina', nervios, borde, ancho }), dedos = (cuantas, borde) => ({ forma: 'dedos', cuantas, borde }), pluma = (veces, borde) => ({ forma: 'pluma', veces, borde })
 // juega: si puede salir como hoja misteriosa. Las demás sólo se retratan para otras secciones.
 export const CLAVE = {
+  ...junta('clave'),
   pino: { forma: 'aguja' }, oyamel: { forma: 'aguja' }, secuoya: { forma: 'aguja' }, ahuehuete: null,
   encino: lam('red', 'dientes', 'ovalada'), abedul: lam('red', 'dientes', 'redonda'), cerezo: lam('red', 'dientes', 'ovalada'), manzano: lam('red', 'dientes', 'ovalada'), hibisco: lam('red', 'dientes', 'ovalada'),
   magnolia: lam('red', 'liso', 'ovalada'), aguacate: lam('red', 'liso', 'ovalada'), naranjo: lam('red', 'liso', 'ovalada'), mangle: lam('red', 'liso', 'ovalada'), mango: lam('red', 'liso', 'angosta'), sauce: null, cacao: null, bugambilia: lam('red', 'liso', 'redonda'),

@@ -9,7 +9,7 @@ import { FRUTOS } from './vivo/fruto.js'
 export const TIPO_HOJA = {
   simple: ['Hoja simple', 'Una sola lámina, casi siempre unida al tallo por un pecíolo. Por sus nervios entra el agua y sale el azúcar que fabrica.'],
   compuesta: ['Hoja compuesta', 'Cada piececita es un folíolo y todos juntos forman una sola hoja. La pista: la yema sólo sale en la base de la hoja completa, nunca en la de un folíolo.'],
-  bicompuesta: ['Hoja dos veces compuesta', 'Se divide y se vuelve a dividir en cientos de folíolos. El aire pasa entre ellos y la hoja se calienta menos.'],
+  bicompuesta: ['Hoja dos veces compuesta', 'Se divide y se vuelve a dividir en muchos folíolos. El aire pasa entre ellos y la hoja se calienta menos.'],
   digitada: ['Hoja digitada', 'Es una hoja compuesta: sus folíolos salen del mismo punto, como los dedos de una mano.'],
   trifoliada: ['Hoja de tres folíolos', 'Es una hoja compuesta: dos folíolos nacen frente a frente y el tercero va en la punta, con un tallito más largo.'],
   palmeada: ['Hoja palmeada', 'Sus nervios principales salen de un mismo punto y se abren como los dedos de una mano.'],
@@ -25,6 +25,8 @@ export const TIPO_HOJA = {
   flotante: ['Hoja flotante', 'Flota gracias a sus cámaras de aire. Respira por la cara de arriba, porque la de abajo toca el agua.'],
   abanico: ['Hoja de abanico', 'Sus nervios se dividen en dos una y otra vez, sin formar red. Es una forma muy antigua.'],
 }
+// Lo que una planta cuenta distinto de su tipo de hoja: [título, explicación].
+export const HOJA_PROPIA = {}
 const L0 = { tipo: 'simple', largo: 1, cae: 0.16, varia: 0 }, PAR = { ...L0, clase: CLASE.paralela, trans: 0.7, brillo: 0.5 }
 const verde = ['#2f5f24', '#6d9a3c']
 // Rama corta con agujas o escamas de verdad, no cartas.
@@ -49,7 +51,7 @@ function areolas(M, r, { filas, cada, n, largo, col, piel, plano, central = 1 })
 }
 const fronda = (p, q) => ({ t: 'fronda', h: q })
 // t: tipo · real: largo verdadero en metros · h: forma · dibuja: cuando no es una lámina común.
-const HOJAS = {
+export const HOJAS = {
   ahuehuete: { t: 'aguja', real: 0.12, dibuja: (M, r) => rama(M, r, { n: 54, filas: true, largo: 0.24, ancho: 0.085, abre: 66, col: ['#4f7f34', '#93b85a'], gordo: 0.011 }), puntos: [['Hojita plana y suave', 0.2, 0.55], ['Ramita que se cae completa', 0, 0.25]] },
   oyamel: { t: 'aguja', real: 0.1, dibuja: (M, r) => rama(M, r, { n: 74, largo: 0.33, ancho: 0.07, abre: 74, col: ['#1f4a33', '#5b8a58'], gordo: 0.024 }), puntos: [['Aguja plana, con dos líneas claras abajo', 0.28, 0.5], ['Ramita', 0, -0.05]] },
   secuoya: { t: 'escama', real: 0.06, dibuja: (M, r) => rama(M, r, { n: 130, largo: 0.16, ancho: 0.3, abre: 30, beta: [0.3, 0.9], col: ['#24482a', '#5f8a45'], tallo: '#5a7a3c', gordo: 0.05 }), puntos: [['Escama en punta', 0.09, 0.55], ['Cubren toda la ramita', -0.07, 0.25]] },
@@ -112,7 +114,7 @@ const HOJAS = {
   fresa: { t: 'digitada', real: 0.1, h: { ...L0, tipo: 'digitada', foliolos: 3, abre: 88, ancho: 0.82, beta: [0.85, 0.6], dientes: [8, 0.16], peciolo: 0.7, col: ['#2c6326', '#6fa040'], trans: 0.8, brillo: 0.35 }, tres: true },
 }
 // Las que ya tienen hoja en el motor sólo dicen su tipo y su tamaño verdadero.
-const DEL_MOTOR = { sauce: 'simple', encino: 'simple', colorin: 'trifoliada', cicada: ['compuesta', 1.2], ceiba: 'digitada', cacao: 'simple', palma: ['compuesta', 4.5], mangle: 'simple', 'helecho-arborescente': ['fronda', 2.2], platano: ['paralela', 2.4], pina: ['paralela', 0.8, true], maracuya: 'palmeada', helecho: ['fronda', 0.8], hibisco: 'simple', jacaranda: 'bicompuesta', framboyan: 'bicompuesta', cerezo: 'simple', magnolia: 'simple', bugambilia: 'simple', ginkgo: ['abanico', 0.09], arce: 'palmeada', abedul: 'simple', baobab: 'digitada', rosa: 'compuesta', nochebuena: 'simple', maiz: ['paralela', 0.9, true], aguacate: 'simple', naranjo: 'simple', mango: 'simple', manzano: 'simple', liquidambar: 'palmeada', madrono: 'simple', cafe: 'simple', ocotillo: 'simple', cazahuate: 'simple', plumeria: 'simple', camelia: 'simple', bambu: ['paralela', 0.11], tejocote: 'simple' }
+export const DEL_MOTOR = { sauce: 'simple', encino: 'simple', colorin: 'trifoliada', cicada: ['compuesta', 1.2], ceiba: 'digitada', cacao: 'simple', palma: ['compuesta', 4.5], mangle: 'simple', 'helecho-arborescente': ['fronda', 2.2], platano: ['paralela', 2.4], pina: ['paralela', 0.8, true], maracuya: 'palmeada', helecho: ['fronda', 0.8], hibisco: 'simple', jacaranda: 'bicompuesta', framboyan: 'bicompuesta', cerezo: 'simple', magnolia: 'simple', bugambilia: 'simple', ginkgo: ['abanico', 0.09], arce: 'palmeada', abedul: 'simple', baobab: 'digitada', rosa: 'compuesta', nochebuena: 'simple', maiz: ['paralela', 0.9, true], aguacate: 'simple', naranjo: 'simple', mango: 'simple', manzano: 'simple', liquidambar: 'palmeada', madrono: 'simple', cafe: 'simple', ocotillo: 'simple', cazahuate: 'simple', plumeria: 'simple', camelia: 'simple', bambu: ['paralela', 0.11], tejocote: 'simple' }
 const MARGEN = (h) => (h.lobulos ? 'Borde con lóbulos' : h.dientes || h.polar?.dientes ? 'Borde con dientes' : 'Borde liso')
 export function laHoja(p, sp) {
   const e = HOJAS[p.id], d = [].concat(DEL_MOTOR[p.id] || []), h = e?.h || { ...sp.hoja, cae: Math.min(sp.hoja?.cae ?? 0.4, 0.22), varia: 0 }, t = e?.t || d[0], real = e?.real || d[1] || (sp.hoja?.largo ?? 0.1)
@@ -157,11 +159,11 @@ export function laHoja(p, sp) {
 
 // ---------- Flores ----------
 // Ancho real de la flor abierta, en metros (1 en el modelo).
-const ANCHO = { nenufar: 0.12, sauce: 0.05, encino: 0.07, colorin: 0.07, ceiba: 0.055, cacao: 0.015, palma: 0.014, mangle: 0.02, platano: 0.05, orquidea: 0.15, 'ave-del-paraiso': 0.17, pina: 0.026, maracuya: 0.075, hibisco: 0.13, saguaro: 0.09, nopal: 0.08, biznaga: 0.06, maguey: 0.09, jacaranda: 0.055, framboyan: 0.11, cerezo: 0.034, magnolia: 0.24, bugambilia: 0.05, arce: 0.012, abedul: 0.06, baobab: 0.16, rosa: 0.09, tulipan: 0.09, amapola: 0.075, azucena: 0.15, girasol: 0.26, cempasuchil: 0.075, dalia: 0.13, lavanda: 0.012, alcatraz: 0.17, nochebuena: 0.27, maiz: 0.014, frijol: 0.022, calabaza: 0.12, chile: 0.024, jitomate: 0.022, papa: 0.03, zanahoria: 0.08, fresa: 0.028, aguacate: 0.011, naranjo: 0.036, mango: 0.007, manzano: 0.042, tule: 0.28, lobelia: 0.045, liquidambar: 0.1, madrono: 0.008, cafe: 0.03, vainilla: 0.08, ocotillo: 0.014, sabila: 0.012, cazahuate: 0.07, plumeria: 0.07, camelia: 0.08, mirasol: 0.06, tigridia: 0.13, amaranto: 0.01, tejocote: 0.02 }
-const K = ['Cáliz', 'Los sépalos envuelven y protegen a la flor cuando todavía es botón.'], CO = ['Corola', 'Los pétalos son un anuncio: con color, forma y aroma llaman a quien lleva el polen.'], TE = ['Tépalos', 'Cuando sépalos y pétalos se parecen tanto que no se distinguen, se llaman tépalos.'], A = ['Estambres', 'La parte masculina. En la punta, las anteras fabrican el polen.'], G = ['Pistilo', 'La parte femenina. El estigma atrapa el polen, y en el ovario se formarán las semillas y el fruto.'], P0 = ['Pedúnculo', 'El tallito que sostiene a la flor.']
+export const ANCHO = { nenufar: 0.12, sauce: 0.05, encino: 0.07, colorin: 0.07, ceiba: 0.055, cacao: 0.015, palma: 0.014, mangle: 0.02, platano: 0.05, orquidea: 0.15, 'ave-del-paraiso': 0.17, pina: 0.026, maracuya: 0.075, hibisco: 0.13, saguaro: 0.09, nopal: 0.08, biznaga: 0.06, maguey: 0.09, jacaranda: 0.055, framboyan: 0.11, cerezo: 0.034, magnolia: 0.24, bugambilia: 0.05, arce: 0.012, abedul: 0.06, baobab: 0.16, rosa: 0.09, tulipan: 0.09, amapola: 0.075, azucena: 0.15, girasol: 0.26, cempasuchil: 0.075, dalia: 0.13, lavanda: 0.012, alcatraz: 0.17, nochebuena: 0.27, maiz: 0.014, frijol: 0.022, calabaza: 0.12, chile: 0.024, jitomate: 0.022, papa: 0.03, zanahoria: 0.08, fresa: 0.028, aguacate: 0.011, naranjo: 0.036, mango: 0.007, manzano: 0.042, tule: 0.28, lobelia: 0.045, liquidambar: 0.1, madrono: 0.008, cafe: 0.03, vainilla: 0.08, ocotillo: 0.014, sabila: 0.012, cazahuate: 0.07, plumeria: 0.07, camelia: 0.08, mirasol: 0.06, tigridia: 0.13, amaranto: 0.01, tejocote: 0.02 }
+const K = ['Cáliz', 'Los sépalos envuelven y protegen a la flor cuando todavía es botón.'], CO = ['Corola', 'Los pétalos son un anuncio: con color, forma y aroma llaman a quien lleva el polen.'], TE = ['Tépalos', 'Cuando sépalos y pétalos se parecen tanto que no se distinguen, se llaman tépalos.'], A = ['Estambres', 'La parte masculina. En la punta, las anteras fabrican el polen.'], G = ['Pistilo', 'La parte femenina. El estigma atrapa el polen, y en el ovario se formarán las semillas y el fruto.'], P0 = ['Rabito', 'Sostiene a la flor. Se llama pedúnculo si la flor va sola y pedicelo si es parte de un ramo.'], TA = ['Tépalos de afuera', 'Cubren a la flor cuando todavía es botón.']
 const LIG = ['Flores liguladas', 'Cada «pétalo» es una florecita alargada que sirve de anuncio; en el girasol no da semilla. Lo que parece una flor es un ramo.'], BR = ['Brácteas', 'Hojitas verdes que protegen al ramo, como lo haría un cáliz.'], FEM = ['Flor femenina', 'Un pistilo diminuto que espera el polen que trae el viento. Aquí se ve ampliado.']
 const AME = { 1: ['Brácteas', 'Escamitas que cubren a cada flor. No hay pétalos: el viento no los necesita.'], 3: ['Amento de estambres', 'Un colgante con muchas flores masculinas que sueltan nubes de polen.'], 4: FEM }
-const PROPIOS = {
+export const PROPIOS = {
   nenufar: { 2: ['Pétalos', 'Muchos y en varias vueltas. Los nenúfares salen de una de las ramas más antiguas de las plantas con flor.'] },
   encino: AME, abedul: AME,
   sauce: { 1: ['Brácteas', 'Escamitas que cubren a cada flor. No tiene pétalos, pero sí glándulas con néctar.'], 3: ['Amento de estambres', 'Un ramito de flores masculinas con polen y néctar. Lo visitan abejas y también ayuda el viento.'], 4: ['Flor femenina', 'Un pistilo diminuto que espera el polen de las abejas o del viento. Aquí se ve ampliado.'] },
@@ -209,17 +211,19 @@ const PROPIOS = {
   tigridia: { 2: ['Tres tépalos grandes y tres chicos', 'Juntos forman una copa manchada, como piel de jaguar.'], 3: ['Columna de estambres', 'Tres, unidos en un tubo.'], 4: ['Estigmas', 'Se parten en puntas finas, arriba de los estambres.'] },
   amaranto: { 1: ['Brácteas y tépalos', 'Secos y de color. No hay pétalos de anuncio.'], 3: ['Pedacito de la espiga', 'Muchas flores masculinas y femeninas, mezcladas.'], 4: FEM },
 }
-const DE_FRENTE = ['orquidea', 'frijol', 'colorin', 'vainilla']
+export const DE_FRENTE = ['orquidea', 'frijol', 'colorin', 'vainilla']
+// Cuántos grados se inclina cada flor para verla de frente.
+export const MIRA = { paraiso: 6, alcatraz: 50, lavanda: 26, maiz: 6, sauce: 6, encino: 6, abedul: 6, liquidambar: 6, amaranto: 6, tule: 6, madrono: 16, lobelia: 20, ocotillo: 16, sabila: 14, tulipan: 34, zanahoria: 26, platano: 24, maguey: 14, pina: 24, jacaranda: 30 }
 export function laFlor(p) {
   if (!p.flor) return null
   if (p.inventada) return { modelo: definicion(), ancho: p.ancho, partes: { 0: P0, 1: K, 2: CO, 3: A, 4: G }, eje: 'y', mira: 40 }
   const m = p.flor.modelo || (FLORES[p.modelo] ? p.modelo : FLORES[p.id] ? p.id : null)
   if (!m) return null
-  const tep = /(^|·|\s)P/.test(p.flor.formula) && !PROPIOS[p.id]?.[2], base = { 0: P0, 1: K, 2: tep ? TE : CO, 3: A, 4: G }
-  return { modelo: m, ancho: ANCHO[p.id] ?? 0.05, partes: { ...base, ...PROPIOS[p.id] }, eje: DE_FRENTE.includes(m) ? 'z' : 'y', mira: DE_FRENTE.includes(m) ? 4 : { paraiso: 6, alcatraz: 50, lavanda: 26, maiz: 6, sauce: 6, encino: 6, abedul: 6, liquidambar: 6, amaranto: 6, tule: 6, madrono: 16, lobelia: 20, ocotillo: 16, sabila: 14, tulipan: 34, zanahoria: 26, platano: 24, maguey: 14, pina: 24, jacaranda: 30 }[m] ?? 46 }
+  const tep = /(^|·|\s)P/.test(p.flor.formula) && !PROPIOS[p.id]?.[2], base = { 0: P0, 1: tep ? TA : K, 2: tep ? TE : CO, 3: A, 4: G }
+  return { modelo: m, ancho: ANCHO[p.id] ?? 0.05, partes: { ...base, ...PROPIOS[p.id] }, eje: DE_FRENTE.includes(m) ? 'z' : 'y', mira: DE_FRENTE.includes(m) ? 4 : MIRA[m] ?? 46 }
 }
 // ---------- Frutos ----------
-const FRUTO = { 'cola-de-caballo': 'cola', 'helecho-arborescente': 'soros', helecho: 'osmunda', 'ave-del-paraiso': 'paraiso', azucena: 'lirio', ahuehuete: 'ahuehuete' }
+export const FRUTO = { 'cola-de-caballo': 'cola', 'helecho-arborescente': 'soros', helecho: 'osmunda', 'ave-del-paraiso': 'paraiso', azucena: 'lirio', ahuehuete: 'ahuehuete' }
 export function elFruto(p) {
   if (!p.fruto) return null
   const m = p.fruto.modelo || FRUTO[p.id] || (FRUTOS[p.id] ? p.id : FRUTOS[p.modelo] ? p.modelo : null), f = m && FRUTOS[m]

@@ -1,6 +1,9 @@
 import * as T from 'three'
+import { trae } from './nuevas/trae.js'
+import { FLOR, HOJA } from './tonos.js'
 import { PLANTAS } from './plantas.js'
-import { LADO, LAGO, PETALOS, dentro, dibuja, siembra, zona } from './plano.js'
+import { INVERNADERO, LARGO as LV, ANCHO as AV, vidrios } from './invernadero.js'
+import { LADO, LAGO, PETALOS, VIVERO, enVivero, dentro, dibuja, siembra, zona } from './plano.js'
 import { anual, crecido, temporadaDe, vuelta } from './tiempo.js'
 import { ESPECIES } from './vivo/especies.js'
 import { ANTIGUAS } from './vivo/antiguas.js'
@@ -13,11 +16,13 @@ import { dia } from './vivo/dia.js'
 import { terreno } from './vivo/terreno.js'
 import { suelo } from './vivo/suelo.js'
 import { agua } from './vivo/agua.js'
+import { cesped } from './vivo/cesped.js'
 import { paseo } from './vivo/camara.js'
 import { noche } from './vivo/noche.js'
 import { ritmo } from './vivo/ritmo.js'
 const { min, max, hypot, exp, sin, abs, PI } = Math, limita = T.MathUtils.clamp, mezcla = T.MathUtils.lerp, ss = T.MathUtils.smoothstep
-export const forma = (id) => JARDIN[id] || ESPECIES[id] || ANTIGUAS[id]
+const OBRA = { invernadero: INVERNADERO }
+export const forma = (id) => JARDIN[id] || ESPECIES[id] || ANTIGUAS[id] || OBRA[id]
 export const DE_MODELO = Object.fromEntries(PLANTAS.map((p) => [p.modelo, p]))
 // 0 celular, 1 equipo modesto, 2 computadora. px son los tamaños de las cartas de hojas de árboles y de matas.
 const CALIDAD = [
@@ -27,14 +32,12 @@ const CALIDAD = [
 ]
 // Color de una planta vista de muy lejos: hojas más lo que tenga en flor.
 const lineal = (l) => { const c = l.map((x) => new T.Color(x)); return [0, 1, 2].map((i) => c.reduce((s, x) => s + x.toArray()[i], 0) / c.length) }
-const HOJA = { cempasuchil: '#4f7a35', girasol: '#5d8a3c', tulipan: '#7d9c6d', amapola: '#6f8d58', lavanda: '#8b9c7f', dalia: '#4c7436', lirio: '#5f8a3f', rosa: '#4a7038', nochebuena: '#3f6b33', maiz: '#6d9440', frijol: '#5b8a3a', calabaza: '#5a8437', chile: '#4d8036', jitomate: '#56803b', papa: '#527c3a', zanahoria: '#639343', fresa: '#4f8338', alcatraz: '#3f7336', paraiso: '#4f7d49', pina: '#7f9468', orquidea: '#5b8746', mirasol: '#5f8f42', tigridia: '#648f42', amaranto: '#5f7d3c', lobelia: '#4c7a36', tule: '#6f9646', sabila: '#7c9c78' }
-const FLOR = { cempasuchil: '#f28a10', girasol: '#f7bd18', tulipan: '#f0955a', amapola: '#e8351f', lavanda: '#8a72cf', dalia: '#d63f86', lirio: '#f2a7bd', rosa: '#e05a78', nochebuena: '#d41f2c', alcatraz: '#f6f3e6', paraiso: '#f08a24', mirasol: '#e07fc0', tigridia: '#ea5a26', amaranto: '#b8275a', lobelia: '#d3202a' }
 const respira = () => new Promise((r) => setTimeout(r))
 // La luna sale baja, detrás del estanque: cabe en la misma mirada que el agua.
 const LUNA = [-0.45, 0.32, 0.5], AZ_LUNA = Math.atan2(0.45, -0.5)
 export function parque({ R, foto, lienzo, nivel = 2, calma = false, avisa = () => {}, alTocar = () => {} }) {
   const q = CALIDAD[nivel], S = new T.Scene(), D = dia(S, R, { sombra: q.sombra })
-  let G = null, A = null, B = null, N = null, fuga = 5, t = 0, sel = null, marca = 0, anillo = null, velo = 1, veloM = 1, dorado = 0, hora = 10.4
+  let G = null, A = null, B = null, N = null, Cs = [], fuga = 5, t = 0, sel = null, marca = 0, anillo = null, velo = 1, veloM = 1, dorado = 0, hora = 10.4
   // mes: el que se ve; meta: hacia dónde va; brota: ola de crecimiento con la que nace el jardín.
   let mes = 3.45, meta = 3.45, brota = 0, creciendo = true, listo = false, cambio = 0, pendiente = 0
   const grupos = new Map(), troncos = new Map(), plano = { L: null, camino: () => 0 }
@@ -45,6 +48,7 @@ export function parque({ R, foto, lienzo, nivel = 2, calma = false, avisa = () =
   async function abre(progreso = () => {}) {
     calidad.fino = q.fino
     nitidez.lejos = nivel > 1 ? limita(devicePixelRatio || 1, 1, 1.5) : 1
+    await trae()
     const L = (plano.L = siembra(q.ralo)), dib = dibuja(L, q.plano), orden = Object.keys(L).filter((id) => forma(id)).sort((a, b) => forma(b).alto - forma(a).alto), altas = orden.filter((id) => forma(id).alto > 1.7)
     plano.camino = dib.camino
     let k = 0
@@ -53,21 +57,37 @@ export function parque({ R, foto, lienzo, nivel = 2, calma = false, avisa = () =
     for (const [n, o] of [['pasto', { seco: 0.03, col: ['#43602a', '#6a8b3c', '#93ad54'] }], ['hojarasca', {}], ['grava', { col: ['#8f8064', '#cdbd9c'], base: ['#6e604a', '#a08e70', '#bcab8a'] }], ['barro', { col: ['#2b1f16', '#4c382a', '#634d3a'], piedras: 160 }]]) { suelos.push(suelo(R, n, o, q.suelo)); await da() }
     D.pon({ hora, azimut: -38, era: 1, agua: 0, dorado, luna: LUNA })
     S.environmentIntensity = 2.1
-    G = terreno(R, { lado: LADO, semilla: 17, ondula: 7, menudo: 1.4, borde: 30, bulto: 0.1, vega: 5.5, hondo: 1.7, lagos: [{ x: 0, z: 0, r: LAGO / 0.62, n: 1 }], plano: [{ x: 0, z: 0, r: 122, y: 1.12 }], tintes: PETALOS.map((p) => ({ x: p.x, z: p.z, r: 26, c: p.tinte })), dibujo: dib.lienzo, sotobosque: 0.12, verdor: [0.05, 0.075, 0.025, 0], escala: [3.4, 4, 3, 4] }, { suelos, malla: q.malla, mapa: 512 })
+    G = terreno(R, { lado: LADO, semilla: 17, ondula: 7, menudo: 1.4, borde: 30, bulto: 0.1, vega: 5.5, hondo: 1.7, lagos: [{ x: 0, z: 0, r: LAGO / 0.62, n: 1 }], plano: [{ x: 0, z: 0, r: 122, y: 1.12 }], tintes: PETALOS.map((p) => ({ x: p.x, z: p.z, r: 26, c: p.tinte })), dibujo: dib.lienzo, sotobosque: 0.12, verdor: [0.05, 0.075, 0.025, 0], cesped: { sube: [2.1, 2.1, 1.5], col: [0.115, 0.165, 0.034], prado: 1, hojarasca: [2.8, 2.3, 1.65] }, escala: [3.4, 4, 3, 4] }, { suelos, malla: q.malla, mapa: 512 })
     S.add(G.malla)
     A = agua(G, D)
     S.add(A)
+    // Césped de verdad cerca de quien mira: una orilla tupida, otra más suelta alrededor y florecitas.
+    const cu = [0.3, 0.6, 1][nivel]
+    Cs = [
+      cesped(S, G, { ancho: 22, n: 17000 * cu, hojas: 10, tramos: 3, hoja: 0.0046, radio: 0.13, talla: [0.08, 0.22], semilla: 5 }),
+      cesped(S, G, { ancho: 78, n: 42000 * cu, hojas: 6, tramos: 2, radio: 0.24, dentro: [6, 10], talla: [0.1, 0.27], grueso: 0.0009, semilla: 9 }),
+      // Bajo los árboles no hay césped: brotan helechitos entre la hojarasca.
+      cesped(S, G, { ancho: 56, n: 11000 * cu, hasta: 84, forma: 'fronda', hojas: 5, tramos: 6, radio: 0.12, hoja: 0.0042, talla: [0.14, 0.42], ralo: 0.1, bosque: true, comba: 1.1, pie: ['#33401c', '#3d4f22'], punta: ['#55803a', '#7fa04a'], seco: ['#7d6238', '#9a7d49'], semilla: 21 }),
+      cesped(S, G, { ancho: 30, n: 1500 * cu, flor: ['#ffffff', '#f6d23a', '#e9b21f'], ralo: 0.05, semilla: 13 }),
+    ]
     N = noche(S, G, { luciernagas: [160, 320, 520][nivel], neblina: 1 })
     B = bosque(S, R, { px: q.retrato })
     await da()
+    const piso = G.altura(VIVERO.x, VIVERO.z) - 0.04
+    const vidrio = vidrios(D.bov.u.sol)
+    vidrio.position.set(VIVERO.x, piso, VIVERO.z)
+    vidrio.rotation.y = -VIVERO.giro
+    S.add(vidrio)
+    // Sus muros y mesas detienen a quien camina; las puertas de los extremos quedan libres.
+    for (const [x0, x1, z0, z1] of [1, -1].flatMap((s) => [[-LV / 2, LV / 2, s * AV / 2, s * AV / 2], [-LV / 2 + 0.9, LV / 2 - 0.9, s * (AV / 2 - 1.1), s * (AV / 2 - 1.1)], ...[-1, 1].map((e) => [e * LV / 2, e * LV / 2, s * 1.2, s * AV / 2])])) { const n = Math.ceil(hypot(x1 - x0, z1 - z0) / 0.5); for (let i = 0; i <= n; i++) { const [x, z] = enVivero(mezcla(x0, x1, i / n), mezcla(z0, z1, i / n)), c = (x >> 3) * 4096 + (z >> 3); for (const [a, b] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]]) { const k = c + a * 4096 + b; if (!troncos.has(k)) troncos.set(k, []); troncos.get(k).push({ x, z, r: 0.34 }) } } }
     for (const id of orden) {
-      const sp = forma(id), alta = altas.includes(id), l = (q.hierba < 1 && (id === 'hierba' || id === 'helechito') ? L[id].filter((_, i) => (i * 0.618) % 1 < q.hierba) : L[id]).map((p) => ({ ...p, y: p.agua ? 0.03 : G.altura(p.x, p.z) - 0.04 }))
+      const sp = forma(id), alta = altas.includes(id), l = (q.hierba < 1 && (id === 'hierba' || id === 'helechito') ? L[id].filter((_, i) => (i * 0.618) % 1 < q.hierba) : L[id]).map((p) => ({ ...p, y: p.agua ? 0.03 : id === 'invernadero' ? piso : p.sobre ? piso + p.sobre : G.altura(p.x, p.z) - 0.04 }))
       // En una cama las matas se traslapan: cada una lleva menos plantas y su versión con volumen sólo se usa muy de cerca.
-      const cama = l.length > 40 && sp.mata && id !== 'hierba' && id !== 'helechito' && id !== 'cola' && id !== 'nenufar'
+      const cama = l.length > 40 && sp.mata && id !== 'hierba' && id !== 'helechito' && id !== 'cola' && id !== 'nenufar' && !sp.flota
       // Las hojas del maíz son tan delgadas que su retrato de lejos sale cortado: conserva su volumen al doble de distancia.
       const E = especie(R, cama ? { ...sp, mata: { ...sp.mata, n: max(2, Math.round(sp.mata.n * 0.55)) } } : sp, { px: alta ? q.px : q.baja, variantes: alta && l.length > 5 && nivel ? 2 : 1, detalle: q.detalle * (cama ? 0.85 : sp.mata && sp.florece ? 0.66 : anual(id) && sp.tronco ? 1.6 : sp.alto < 3.2 ? 0.8 : 1) }), p = DE_MODELO[id]
       if (p) E.temporada.value.set(...temporadaDe(p, mes))
-      const g = B.siembra(E, l, alta ? { foto: sp.alto > 20 && nivel ? 1.25 : sp.alto > 7 ? 1 : 0.7 } : { lejos: false, alcance: id === 'hierba' ? q.alcance * 0.5 : q.alcance, celda: 12, ligera: !!(sp.mata && sp.florece) })
+      const g = B.siembra(E, l, OBRA[id] ? { lejos: false } : alta ? { foto: sp.alto > 20 && nivel ? 1.25 : sp.alto > 7 ? 1 : 0.7 } : { lejos: false, alcance: id === 'hierba' ? q.alcance * 0.5 : q.alcance, celda: 12, ligera: !!(sp.mata && sp.florece) })
       Object.assign(g, { id, p, lista: l, anual: anual(id), hecha: E.temporada.value.toArray(), demora: Float32Array.from({ length: g.n }, (_, i) => hypot(g.x[i], g.z[i]) * 0.0125 + g.a[i] * 0.5) })
       // De chica se ve con sus cartas de lejos, y una sola, de canto, no se ve: con menos de dos crece por partes.
       if (g.anual && E.partes.every((q) => q.l !== 1 || q.follaje?.g.index.count > 12)) g.adulta = { t: g.t.slice(), c: g.c.slice(), s: g.s.slice() }
@@ -98,10 +118,10 @@ export function parque({ R, foto, lienzo, nivel = 2, calma = false, avisa = () =
     for (const g of grupos.values()) {
       if (g.alcance > 1e6 || g.id === 'hierba' || g.id === 'arenisca' || g.id === 'roca') continue
       const s = g.E.temporada.value, h = lineal(HOJA[g.id] ? [HOJA[g.id]] : forma(g.id).hoja?.col || ['#4a7034']).map((x) => x * 0.9), f = FLOR[g.id] && lineal([FLOR[g.id]]), k = f ? s.y * 0.86 : 0, c = g.anual ? crecido(g.id, mes) : 1
-      if (c < 0.12 || g.id === 'nenufar') continue
+      if (c < 0.12 || g.id === 'nenufar' || forma(g.id)?.flota) continue
       l.push({ lista: g.lista, radio: max(0.34, g.radio * 0.8) * (0.4 + 0.6 * c), col: h.map((x, i) => mezcla(x, f ? f[i] * 1.25 : x, k)), fuerza: 1.25 * c })
     }
-    G.mata(l, q.alcance * 0.6, q.alcance * 0.97)
+    G.mata(l, q.alcance * 0.24, q.alcance * 0.72)
   }
   const claveG = (v) => [v.x, v.y, v.z, v.w]
   function estacion(dt) {
@@ -168,10 +188,12 @@ export function parque({ R, foto, lienzo, nivel = 2, calma = false, avisa = () =
     aire.ojo.value.copy(C.position)
     // Sin nada que despejar, las copas apartadas vuelven poco a poco.
     let foco = { x: a.x, y: 0, z: a.z, r: 0, dt }
-    if (sel && a.d < 95) foco = { x: sel.x, y: sel.y + sel.alto * 0.55, z: sel.z, r: min(3.4, sel.radio * 0.6), dt, g: sel.g, i: sel.i, alto: 2.6 }
+    if (sel && a.d < 95) foco = { x: sel.x, y: sel.y + sel.alto * 0.55, z: sel.z, r: min(3.4, sel.radio * 0.6), dt, g: sel.g, i: sel.i, alto: sel.y - max(0, G.altura(sel.x, sel.z)) > 0.3 ? 4.2 : 2.6 }
     else if (!pie && a.d < 62) foco = { x: a.x, y: max(0, G.altura(a.x, a.z)) + 1.2, z: a.z, r: limita(a.d * 0.15, 1.6, 7), dt, alto: 4.2 }
     som.set(-D.dir.x / D.dir.y, 0, -D.dir.z / D.dir.y)
     B.reparte(C, som, foco)
+    // Desde muy arriba una brizna mide menos que un pixel: ahí basta el color del suelo.
+    for (const c of Cs) c.sigue(C.position, frente, pie ? null : a, pie ? 1 : 1 - ss(a.d, c.hasta * 0.7, c.hasta))
     if (pie) { v3.set(0, 0, -1).applyQuaternion(C.quaternion); cen.set(C.position.x + v3.x * 20, 0, C.position.z + v3.z * 20); D.sigue(cen, 32) } else { cen.set(a.x, 0, a.z); D.sigue(cen, limita(a.d * 0.82, 9, creciendo ? 170 : 72)) }
   }
   // Si el equipo no alcanza, baja la resolución antes que la fluidez, y al final aligera el bosque.
@@ -221,6 +243,7 @@ export function parque({ R, foto, lienzo, nivel = 2, calma = false, avisa = () =
     u.onda.value.w = 0
     u.expo.value = mezcla(1.24, 2.35, n) + dorado * 0.22
     u.sat.value = 1.06
+    u.natural.value = 1 - n * 0.7
     u.frio.value = n * 0.5
     u.noche.value = n
     foto.mAO.uniforms.radio.value = 0.8
@@ -265,24 +288,27 @@ export function parque({ R, foto, lienzo, nivel = 2, calma = false, avisa = () =
     if (!o) return cam.suelta()
     if (!vuela) return
     const d = max(1.15, o.alto * (1.72 + 0.34 * ss(o.alto, 4, 14)) + o.radio * 0.5 + 0.35) * holga()
-    cam.vuela({ x: o.x, z: o.z, d, alza: o.alto * 0.5, inc: o.alto > 5 ? -0.13 : 0.1, cerca: limita(o.alto * 0.8, 0.55, 4.5), az: mira(o, d) }, 2.4)
+    cam.vuela({ x: o.x, z: o.z, d, alza: o.alto * 0.5 + max(0, o.y - max(0, G.altura(o.x, o.z))), inc: o.alto > 5 ? -0.13 : 0.1, cerca: limita(o.alto * 0.8, 0.55, 4.5), az: mira(o, d) }, 2.4)
   }
   // Se busca un ángulo sin troncos gruesos ni copas en medio, cerca del que ya se tenía. Lo que va a crecer cuenta como crecido.
   function mira(o, d) {
-    const a0 = cam.actual.az
+    // Sobre la mesa del invernadero estorban también las macetas vecinas; en el suelo, solo lo alto.
+    const a0 = cam.actual.az, mesa = o.y - max(0, G.altura(o.x, o.z)) > 0.3, desde = mesa ? max(0.2, o.alto * 0.8) : 1.5, aire = mesa ? 0.12 : 0.4
     let mej = a0, k = 1e9
     for (let i = 0; i < 12; i++) {
       const az = a0 + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * 0.42
       let pena = Math.ceil(i / 2) * 0.35
+      // Desde afuera del invernadero, un poste quedaría delante: se mira desde el pasillo.
+      if (mesa) { const a = o.x + sin(az) * d - VIVERO.x, b = o.z + Math.cos(az) * d - VIVERO.z; pena += 20 * max(0, abs(b * Math.cos(VIVERO.giro) - a * sin(VIVERO.giro)) - AV / 2 + 0.25) }
       for (const g of grupos.values()) {
-        if (g.E.sp.alto < 1.5) continue
+        if (g.E.sp.alto < desde) continue
         const { t } = g.adulta || g
         for (let j = 0; j < g.n; j++) {
           if (g === o.g && j === o.i) continue
           const dx = g.x[j] - o.x, dz = g.z[j] - o.z, u = dx * sin(az) + dz * Math.cos(az)
-          if (u < 0.4 || u > d) continue
+          if (u < aire || u > d) continue
           const l = abs(dx * Math.cos(az) - dz * sin(az)), r = g.radio * t[j] * 0.55
-          if (l < r + 0.4) pena += 1
+          if (l < r + aire) pena += 1
         }
       }
       if (pena < k) ((k = pena), (mej = az))
@@ -299,18 +325,28 @@ export function parque({ R, foto, lienzo, nivel = 2, calma = false, avisa = () =
       const x = g.x[i], y = g.z[i]
       if (hypot(x, y) > 112) continue
       if (lejosDe && hypot(x - lejosDe.x, y - lejosDe.z) < min(1.5, g.radio)) continue
-      const d = lejosDe ? Math.random() * 10 : hypot(x - a.x, y - a.z) * 0.02 + abs((g.adulta || g).t[i] - 1) * 6 + (z && dentro(z, x, y) > 1.05 ? 9 : 0)
+      const d = lejosDe ? Math.random() * 10 : hypot(x - a.x, y - a.z) * 0.02 + abs((g.adulta || g).t[i] - 1) * 6 + (z && dentro(z, x, y) > 1.05 ? 9 : 0) + (p.col === 'raras' && zona(x, y) !== 'raras' ? 9 : 0)
       if (d < k) ((k = d), (m = i))
     }
     return m < 0 ? null : { tipo: 'planta', id, g, i: m, x: g.x[m], y: g.y[m], z: g.z[m], ...medidas(g, m) }
+  }
+  // ¿Hay un tronco grueso entre quien camina y ese punto?
+  function trasTronco(x, z) {
+    const o = cam.C.position, dx = x - o.x, dz = z - o.z, l = dx * dx + dz * dz || 1
+    for (const g of grupos.values()) {
+      const R = g.E.sp.tronco?.radio
+      if (!R || g.alto < 4) continue
+      for (let i = 0; i < g.n; i++) { const a = g.x[i] - o.x, b = g.z[i] - o.z, u = (a * dx + b * dz) / l; if (u > 0 && u < 0.95 && hypot(dx * u - a, dz * u - b) < R * g.t[i] * 1.8) return true }
+    }
+    return false
   }
   // El ejemplar de una especie más cercano a un punto, para poner su letrero.
   function cercano(id, x, z, r) {
     const g = grupos.get(PLANTAS.find((p) => p.id === id)?.modelo)
     if (!g) return null
     let m = -1, k = r * r
-    for (let i = 0; i < g.n; i++) { const a = g.x[i] - x, b = g.z[i] - z, d = a * a + b * b; if (d < k && g.crece[i] > 0.15) ((k = d), (m = i)) }
-    return m < 0 ? null : { x: g.x[m], y: g.y[m], z: g.z[m], alto: g.alto * g.t[m] * g.crece[m] }
+    for (let i = 0; i < g.n; i++) { const a = g.x[i] - x, b = g.z[i] - z, d = a * a + b * b; if (d < k && g.crece[i] > 0.15 && g.ve[i] > 0.5) ((k = d), (m = i)) }
+    return m < 0 || (cam.modo === 'pie' && trasTronco(g.x[m], g.z[m])) ? null : { x: g.x[m], y: g.y[m], z: g.z[m], alto: g.alto * g.t[m] * g.crece[m] }
   }
   // Una hierba que ya se secó o todavía es semilla.
   const dormida = (id, t = mes) => { const m = PLANTAS.find((p) => p.id === id).modelo; return anual(m) && crecido(m, t) < 0.15 }

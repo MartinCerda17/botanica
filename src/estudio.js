@@ -11,9 +11,9 @@ import { calidad } from './vivo/jardin.js'
 import { forma } from './parque.js'
 import { PLANTA, PLANTAS } from './plantas.js'
 import { MESES, anual, crecido, estado, mesDe, temporadaDe } from './tiempo.js'
-import { TIPO_HOJA, elFruto, laFlor, laHoja } from './laminas.js'
-import { TIPO_RAIZ, bloque, lapiz, raices, silueta } from './raices.js'
-import { explica, rodaja } from './tocon.js'
+import { HOJA_PROPIA, TIPO_HOJA, elFruto, laFlor, laHoja } from './laminas.js'
+import { RAIZ_PROPIA, TIPO_RAIZ, bloque, lapiz, raices, silueta } from './raices.js'
+import { TALLO, explica, rodaja } from './tocon.js'
 import { cascara } from './cascara.js'
 import { hojaDeTrabajo } from './trabajo.js'
 import { INVENTADA, cambia, panel, ponReto } from './invento.js'
@@ -35,13 +35,13 @@ function luzDe(hex) {
   return c.map((x) => x / EXPO)
 }
 const NOMBRES = { planta: 'Planta', tallo: 'Tallo', hoja: 'Hoja', flor: 'Flor', fruto: 'Fruto' }
-const nombreDe = (p, l) => (l === 'tallo' ? (p.id === 'zanahoria' ? 'Raíz' : /Árbol|Palma|Cícada/.test(p.porte) || p.id === 'helecho-arborescente' ? 'Tronco' : 'Tallo') : l === 'fruto' ? { helechos: 'Esporas', cicadas: 'Cono', coniferas: 'Cono', ginkgos: 'Semilla' }[p.linaje] || 'Fruto' : NOMBRES[l])
-export const laminasDe = (p) => p.inventada ? ['flor'] : ['planta', 'tallo', 'hoja', laFlor(p) && 'flor', elFruto(p) && 'fruto'].filter(Boolean)
+const nombreDe = (p, l) => (l === 'tallo' ? (p.id === 'zanahoria' ? 'Raíz' : /Árbol|Palma|Cícada/.test(p.porte) || p.id === 'helecho-arborescente' ? 'Tronco' : 'Tallo') : l === 'fruto' ? { musgos: 'Esporas', helechos: 'Esporas', cicadas: 'Cono', coniferas: 'Cono', gnetofitas: 'Cono', ginkgos: 'Semilla' }[p.linaje] || 'Fruto' : NOMBRES[l])
+export const laminasDe = (p) => p.inventada ? ['flor'] : ['planta', !TALLO[p.id]?.sin && 'tallo', 'hoja', laFlor(p) && 'flor', elFruto(p) && 'fruto'].filter(Boolean)
 // Las que corren por el suelo se entienden mejor con varias guías.
 const JUNTAS = { calabaza: [[0, 0, 1], [0.62, -0.26, 0.9], [-0.64, -0.2, 0.95], [0.2, -0.6, 0.8]], fresa: [[0, 0, 1], [0.27, -0.12, 0.8], [-0.28, -0.1, 0.72]] }
 const ETAPAS = [[0.03, ''], [0.22, 'Recién nacida'], [0.62, 'Joven'], [2, 'Adulta']]
 // Los helechos empiezan de una espora; el plátano y la piña, de un brote.
-const nace = (p) => (p.linaje === 'helechos' ? 'Espora' : ['platano', 'pina'].includes(p.id) ? 'Brote' : 'Semilla')
+const nace = (p) => (/helechos|musgos/.test(p.linaje) ? 'Espora' : ['platano', 'pina'].includes(p.id) ? 'Brote' : 'Semilla')
 const perilla = (id, nombre, valor, op = '') => `<label class="perilla"><span>${nombre}<output data-de="${id}"></output></span><input type="range" data-perilla="${id}" value="${valor}" ${op}></label>`
 
 export function estudio({ R, foto, lienzo, nivel, calma, nota, avisa }) {
@@ -124,7 +124,8 @@ void main(){vec2 p=gl_FragCoord.xy*k;float f=n(p*vec2(.22,.9))*.5+n(p*vec2(.8,.1
       }
       estacion()
       calidad.fino = fino
-      const flota = p.id === 'nenufar', aerea = p.raiz === 'aereas', humedo = flota || p.id === 'mangle'
+      const seco = p.col === 'desierto' || p.id === 'welwitschia' || p.id === 'piedra-viva'
+      const flota = p.id === 'nenufar' || !!sp.flota, aerea = p.raiz === 'aereas', humedo = flota || ['mangle', 'papiro', 'arroz', 'lirio-amarillo'].includes(p.id)
       let radio = 0, cima = 0
       for (const o of E ? vivas : [hierba]) { o.geometry.computeBoundingBox(); const b = o.geometry.boundingBox; radio = max(radio, -b.min.x, b.max.x); cima = max(cima, b.max.y) }
       radio = min(radio, alto * 1.6)
@@ -137,16 +138,16 @@ void main(){vec2 p=gl_FragCoord.xy*k;float f=n(p*vec2(.22,.9))*.5+n(p*vec2(.8,.1
         return q
       }
       const chica = alto < 1.05, arbol = !!sp.tronco && alto > 2, hondo = { zanahoria: 0.72, bulbo: 0.7, papas: 0.62, tuberculos: 0.62, pivotante: arbol ? 0.3 : 0.62, nodulos: 0.6, rizoma: alto > 3 ? 0.3 : 0.5, contrafuertes: 0.16, zancos: 0.24, superficial: 0.3, aereas: 0.62 }[p.raiz] ?? (arbol ? 0.21 : 0.5),
-        ancho = max(radio * (arbol ? 2.1 : 2.3), alto * (arbol ? 0.46 : 0.9)), prof = max(0.16, alto * hondo), fondoB = min(ancho * 0.62, max(radio * 1.5, ancho * 0.4)), agua = flota ? 0.55 : humedo ? 0.55 : 0, Rb = sp.tronco ? sp.tronco.radio * 1.15 : max(0.006, alto * 0.014)
-      const M = new Malla(), puntos = raices(M, p.raiz, { ancho: flota ? 1.6 : ancho, prof: flota ? 0.5 : prof, R: Rb }, r)
-      if (flota) for (const [x, z, k] of [[-0.13, -0.1, 0], [0.22, 0.2, 1], [0.26, -0.24, 2], [-0.2, 0.27, 3]]) M.tubo([0, 0.3, 0.65, 1].map((t) => [mezcla((k - 1.5) * 0.05, x * 0.7, t * t) + 0.03 * sin(t * 5 + k), mezcla(-0.1, agua, t), mezcla(0.03, 0.03, t), 0.008]), 7, { col: '#8a7a52', dat: [CLASE.tallo, 0.2, 0.4, 0.5] })
+        ancho = max(radio * (arbol ? 2.1 : 2.3), alto * (arbol ? 0.46 : 0.9)), prof = max(0.16, alto * hondo), fondoB = min(ancho * 0.62, max(radio * 1.5, ancho * 0.4)), FL = p.id === 'nenufar' ? { ancho: 1.6, prof: 0.5, fondo: 1, agua: 0.55, k: 0.7, z: -0.42, R: 0.37 } : { ancho: radio * 2, prof: max(0.14, radio * 0.4), fondo: radio * 1.84, agua: max(0.2, radio * 0.46), k: 0.88, z: -radio * 0.92, R: radio * 0.62 }, agua = flota ? FL.agua : humedo ? min(0.55, alto * 0.14) : 0, Rb = sp.tronco ? sp.tronco.radio * 1.15 : max(0.006, alto * 0.014)
+      const M = new Malla(), puntos = raices(M, p.raiz, { ancho: flota ? FL.ancho : ancho, prof: flota ? FL.prof : prof, R: Rb }, r)
+      if (flota && p.raiz !== 'flotantes') for (const [x, k] of [[-0.35, 0], [0.6, 1], [0.7, 2], [-0.54, 3]]) { const e = FL.R / 0.37; M.tubo([0, 0.3, 0.65, 1].map((t) => [(mezcla((k - 1.5) * 0.05, x * 0.259, t * t) + 0.03 * sin(t * 5 + k)) * e, mezcla(-0.1, 1, t) * agua, 0.03, 0.008 * Math.sqrt(e)]), 7, { col: '#8a7a52', dat: [CLASE.tallo, 0.2, 0.4, 0.5] }) }
       raizG.add(pieza(M))
       raizG.position.y = -agua
       let tierra = null
-      if (!aerea) G.add((tierra = bloque({ ancho: flota ? 1.6 : ancho, prof: flota ? 0.5 : prof, fondo: flota ? 1 : fondoB, suelo: p.col === 'desierto' ? 'arena' : humedo || p.id === 'cola-de-caballo' || p.id === 'ahuehuete' ? 'lodo' : 'tierra', color: p.col === 'desierto' ? ['#b99a6a', '#cfb585'] : humedo ? ['#4a4433', '#5f5844'] : ['#4f6b33', '#7a9447'], agua, r })))
+      if (!aerea) G.add((tierra = bloque({ ancho: flota ? FL.ancho : ancho, prof: flota ? FL.prof : prof, fondo: flota ? FL.fondo : fondoB, suelo: seco ? 'arena' : humedo || p.id === 'cola-de-caballo' || p.id === 'ahuehuete' ? 'lodo' : 'tierra', color: seco ? ['#b99a6a', '#cfb585'] : humedo ? ['#4a4433', '#5f5844'] : ['#4f6b33', '#7a9447'], agua, r })))
       if (humedo && !flota) plantaG.position.y = -agua
-      plantaG.position.z = aerea ? 0 : flota ? -0.42 : -max(Rb * 0.7, 0.002)
-      if (flota) plantaG.scale.setScalar(0.7)
+      plantaG.position.z = aerea ? 0 : flota ? FL.z : -max(Rb * 0.7, 0.002)
+      if (flota) plantaG.scale.setScalar(FL.k)
       // Para comparar: una niña de 1.30 m o un lápiz de 18 cm.
       let medida
       if (chica) { const M = new Malla(); lapiz(M); medida = pieza(M); medida.position.set(-min(ancho * 0.42, radio * 1.02 + 0.03), aerea ? 0.02 : 0, -0.012) }
@@ -166,27 +167,29 @@ void main(){vec2 p=gl_FragCoord.xy*k;float f=n(p*vec2(.22,.9))*.5+n(p*vec2(.8,.1
         for (let i = 0; i < q.length / 3; i++) if (!U || abs(U.getX(i) - 0.5) < 0.1) c.push(q[i * 3], q[i * 3 + 1], q[i * 3 + 2])
         fo = new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute(c.length ? c : q, 3))
       }
-      const ma = vivas.find((o) => o.userData.parte === 'madera')?.geometry, so = vivas.find((o) => o.userData.parte === 'solido')?.geometry, gm = hierba?.geometry, dy = plantaG.position.y, dz = plantaG.position.z, es = plantaG.scale.x, pon = (n, q, ir) => q && lista.push({ n, p: [q[0] * es, q[1] * es + dy, q[2] * es + dz], ir })
+      const ma = vivas.find((o) => o.userData.parte === 'madera')?.geometry, so = vivas.find((o) => o.userData.parte === 'solido')?.geometry, gm = hierba?.geometry, dy = plantaG.position.y, dz = plantaG.position.z, es = plantaG.scale.x, sala = laminasDe(p), pon = (n, q, ir) => q && sala.includes(ir) && lista.push({ n, p: [q[0] * es, q[1] * es + dy, q[2] * es + dz], ir })
       const K = (x, y, z, a, b) => x * a + (y - cima * 0.5) * b + z * 0.35
       if (gm) {
-        pon(nombreDe(p, 'hoja'), busca(gm, (x, y, z, _, c) => (c === CLASE.hoja || c === CLASE.paralela || c === CLASE.aguja ? -x + z * 0.3 - abs(y - cima * 0.45) * 0.5 : NO)), 'hoja')
+        pon(nombreDe(p, 'hoja'), busca(gm, (x, y, z, _, c) => (c === CLASE.hoja || c === CLASE.paralela || c === CLASE.aguja ? z * 0.3 - abs(x + radio * 0.5) - abs(y - cima * 0.35) : NO)), 'hoja')
         pon('Tallo', busca(gm, (x, y, z, _, c) => (c === CLASE.tallo ? z * 0.5 + x * 0.2 - abs(y - cima * 0.3) * 2 : NO)), 'tallo')
         if (p.flor) pon('Flor', busca(gm, (x, y, z, _, c) => (c === CLASE.petalo ? x + y * 0.4 + z * 0.3 : NO)), 'flor')
       } else {
         const hj = fo || so
-        if (hj) pon(TIPO_HOJA[laHoja(p, sp).t][0].startsWith('Espinas') ? 'Espinas' : 'Hoja', busca(hj, (x, y, z) => K(x, y, z, -1, 0.25)), 'hoja')
-        if (ma || so) pon(nombreDe(p, 'tallo'), busca(ma || so, (x, y, z) => z + x * 0.4 - abs(y - cima * (fo ? 0.13 : 0.35)) * 3), 'tallo')
+        if (hj) pon(TIPO_HOJA[laHoja(p, sp).t][0].startsWith('Espinas') ? 'Espinas' : 'Hoja', busca(hj, (x, y, z, v) => (v > 99 ? NO : fo ? K(x, y, z, -1, 0.25) : z * 0.1 - abs(x + radio * 0.55) - abs(y - cima * 0.5) * 0.6)), 'hoja')
+        if (ma || so) pon(nombreDe(p, 'tallo'), busca(ma || so, (x, y, z, v, c) => (v > 99 || c === CLASE.hoja || c === CLASE.paralela ? NO : z + x * 0.4 - abs(y - cima * (fo ? 0.13 : 0.35)) * 3)), 'tallo')
         // En las rosetas la flor y el fruto nacen del centro; en los árboles, entre las hojas.
         const centro = frondas && ((so && busca(so, (x, y, z, _, c) => (c === CLASE.piel || c === CLASE.petalo ? x + z * 0.4 : NO))) || [0.02 * alto, Math.max(0, cima - 0.03 * alto), 0.03 * alto])
-        if (laFlor(p) && hj) pon('Flor', centro || busca(hj, (x, y, z) => K(x, y, z, 0.75, 0.75)), 'flor')
-        if (elFruto(p) && hj && fo) pon(nombreDe(p, 'fruto'), centro || busca(hj, (x, y, z) => K(x, y, z, 1, -0.35)), 'fruto')
+        // Si no hay mes en que se le vea, no se señala un lugar vacío.
+        const sale = (k) => !p.meses[k] || p.meses[k].length || (so && busca(so, (x, y, z, _, c) => (c === CLASE[k === 'flor' ? 'petalo' : 'piel'] ? y : NO)))
+        if (laFlor(p) && hj && sale('flor')) { const f = !fo && busca(so, (x, y, z, v) => (v > 99 && v < 180 ? K(x, y, z, 0.75, 0.75) : NO)); pon('Flor', centro || f || busca(hj, (x, y, z, v) => (v > 99 ? NO : K(x, y, z, 0.75, 0.75))), 'flor'); if (f && !centro) lista.at(-1).ve = () => E.temporada.value.y > 0.5 }
+        if (elFruto(p) && hj && fo && sale('fruto')) pon(nombreDe(p, 'fruto'), centro || busca(hj, (x, y, z) => x + z * 0.35 - abs(y - cima * 0.6) * 0.6), 'fruto')
       }
-      for (const q of puntos) lista.push({ n: q.n, p: [q.p[0], q.p[1] - agua, q.p[2]], raiz: 1 })
+      for (const q of puntos) lista.push({ n: RAIZ_PROPIA[p.id]?.[2]?.[q.n] || q.n, p: [q.p[0], q.p[1] - agua, q.p[2]], raiz: 1 })
       // Todo lo que debe caber en la lámina, visto en su postura de descanso.
       const ve = new T.Matrix4().makeRotationX(cabeceo).multiply(new T.Matrix4().makeRotationY(giro)).elements, lim = [1e9, -1e9, 1e9, -1e9]
       const mete = (x, y, z) => { const X = ve[0] * x + ve[4] * y + ve[8] * z, Y = ve[1] * x + ve[5] * y + ve[9] * z; lim[0] = min(lim[0], X); lim[1] = max(lim[1], X); lim[2] = min(lim[2], Y); lim[3] = max(lim[3], Y) }
       for (const o of E ? vivas : [hierba]) { const q = reales(o), s = 3 * max(1, floor(q.length / 30000)); for (let i = 0; i < q.length; i += s) mete(q[i] * es, q[i + 1] * es + dy, q[i + 2] * es + dz) }
-      if (!aerea) for (const x of [-0.5, 0.5]) for (const y of [agua ? 0.02 : 0, -agua - (flota ? 0.5 : prof)]) for (const z of [0, -(flota ? 1 : fondoB)]) mete(x * (flota ? 1.6 : ancho), y, z)
+      if (!aerea) for (const x of [-0.5, 0.5]) for (const y of [agua ? 0.02 : 0, -agua - (flota ? FL.prof : prof)]) for (const z of [0, -(flota ? FL.fondo : fondoB)]) mete(x * (flota ? FL.ancho : ancho), y, z)
       else mete(0, -prof, 0)
       if (!chica) mete(medida.position.x - 0.2, 1.32, 0)
       const w = 2 * max(-lim[0], lim[1]), h = lim[3] - lim[2]
@@ -223,7 +226,7 @@ void main(){vec2 p=gl_FragCoord.xy*k;float f=n(p*vec2(.22,.9))*.5+n(p*vec2(.8,.1
       }
       return {
         G, giro, cabeceo, tope: [1.15, -0.05, 0.75], caja: { w, h, x: 0, y: (lim[2] + lim[3]) / 2 / cos(cabeceo), z: 0, f: w }, real: 1, puntos: lista, sinPared: true, vivo: true, ancho: 0.78,
-        partes: () => (gM > 0.9 ? lista : gM > 0.3 ? lista.filter((q) => q.raiz) : []),
+        partes: () => (gM > 0.9 ? lista.filter((q) => !q.ve || q.ve()) : gM > 0.3 ? lista.filter((q) => q.raiz) : []),
         perillas: {
           vida(x) { gM = x; return ETAPAS.find((q) => x < q[0])[1] || nace(p) },
           mes(x) { mes = x - 0.5; estacion(); return `${MESES[x - 1]} · ${estado(p, mes)[1].toLowerCase()}` },
@@ -310,12 +313,14 @@ void main(){vec2 p=gl_FragCoord.xy*k;float f=n(p*vec2(.22,.9))*.5+n(p*vec2(.8,.1
         for (let i = 0; i < P.length; i += 3) { const x = P[i], y = P[i + 1], w = P[i + 2], c = rej.en(e[0] * x + e[4] * y + e[8] * w, e[1] * x + e[5] * y + e[9] * w - centro), Z = e[2] * x + e[6] * y + e[10] * w; if (Z > rej.z[c]) rej.z[c] = Z }
       }
       let centro = 0
-      const punto = (k) => {
+      // Un rayo desde la cámara dice si otra pieza queda delante del punto.
+      const tapado = (a, k) => { if (!G.parent) return false; G.updateWorldMatrix(true, true); v3.set(...a).applyMatrix4(o.matrixWorld); const l = v3.distanceTo(C.position); rayo.set(C.position, v3.sub(C.position).normalize()); const h = rayo.intersectObject(o)[0]; return !!h && h.distance < l - 0.01 * cuerpo.scale.x && V.getX(h.face.a) !== k }
+      const punto = (k, no = []) => {
         const m = rej.e, [ax, ay] = lado[k]
-        const q0 = busca(g, (x, y, w, c, cl) => { if (c !== k) return NO; if (k === 0 && (z ? w : y) < -0.3) return NO; if (k === 3 && f.estambres && cl !== CLASE.polen) return NO + 1e6; if (k === 1 && !z && f.receptaculo?.v === 1 && hypot(x, w) < f.receptaculo.r * 1.06) return NO; const X = m[0] * x + m[4] * y + m[8] * w, Y = m[1] * x + m[5] * y + m[9] * w, Z = m[2] * x + m[6] * y + m[10] * w, tapa = rej.z[rej.en(X, Y - centro)] - Z > 0.07 ? 40 : 0; return (k === 0 ? Z * 0.5 - abs((z ? w : y) + 0.31) * 4 : X * ax * 0.8 + Y * ay * 0.8 + Z * 0.55) - tapa })
+        const q0 = busca(g, (x, y, w, c, cl) => { if (c !== k || no.some((n) => hypot(n[0] - x, n[1] - y, n[2] - w) < 0.06)) return NO; if (k === 0 && (z ? w : y) < -1) return NO; if (k === 3 && f.estambres && cl !== CLASE.polen) return NO + 1e6; if (k === 1 && !z && f.receptaculo?.v === 1 && hypot(x, w) < f.receptaculo.r * 1.06) return NO; const X = m[0] * x + m[4] * y + m[8] * w, Y = m[1] * x + m[5] * y + m[9] * w, Z = m[2] * x + m[6] * y + m[10] * w, tapa = rej.z[rej.en(X, Y - centro)] - Z > 0.07 ? 40 : 0; return (k === 0 ? Z * 0.5 - abs((z ? w : y) + 0.31) * 4 : X * ax * 0.8 + Y * ay * 0.8 + Z * 0.55) - tapa })
         if (!q0) return null
         const X = m[0] * q0[0] + m[4] * q0[1] + m[8] * q0[2], Y = m[1] * q0[0] + m[5] * q0[1] + m[9] * q0[2], Z = m[2] * q0[0] + m[6] * q0[1] + m[10] * q0[2]
-        return rej.z[rej.en(X, Y - centro)] - Z > 0.07 ? null : q0
+        return rej.z[rej.en(X, Y - centro)] - Z > 0.07 ? null : !tapado(q0, k) ? q0 : no.length < 8 ? punto(k, [...no, q0]) : null
       }
       const puntosDe = () => orden.map((k) => ({ n: q.partes[k][0], p: punto(k), v: k })).filter((x) => x.p)
       // De cerca, el estambre y el pistilo también tienen partes con nombre.
@@ -407,13 +412,13 @@ void main(){vec2 p=gl_FragCoord.xy*k;float f=n(p*vec2(.22,.9))*.5+n(p*vec2(.8,.1
     const q = L, x = $('estudia'), h = (t) => `<h2>${t}</h2>`, P = (t) => (t ? `<p>${t}</p>` : ''), bot = (ir, ic, t, on) => btn(ir, I(ic, 17) + `<span>${t}</span>`, 'accion', '', on), pie = `<div class="acciones">${bot('trabajo', Printer, 'Hoja de trabajo')}</div>`
     let s = ''
     if (lam === 'planta') {
-      const [t, d] = TIPO_RAIZ[p.raiz]
+      const [t, d] = RAIZ_PROPIA[p.id] || TIPO_RAIZ[p.raiz]
       s = P(`Mide: ${p.altura.charAt(0).toLowerCase() + p.altura.slice(1)}. Vive: ${p.vida.charAt(0).toLowerCase() + p.vida.slice(1)}.`) + perilla('vida', `De ${nace(p).toLowerCase()} a adulta`, 1, 'min="0" max="1" step="any"') + perilla('mes', 'Mes', mesDe(mes) + 1, 'min="1" max="12" step="1"') + h(t) + P(d)
     } else if (lam === 'tallo') {
       const [t, d] = explica(p.id)
-      s = h(t) + P(d) + (q.anillos ? perilla('edad', 'Cuenta los anillos', floor(q.anillos * 0.42) + 1, `min="1" max="${q.anillos}" step="1"`) + `<p class="chico">Este corte es un ejemplo: cada árbol guarda su propia historia.</p>` : '')
+      s = h(t) + P(d) + (q.anillos ? perilla('edad', 'Cuenta los anillos', floor(q.anillos * 0.42) + 1, `min="1" max="${q.anillos}" step="1"`) + `<p class="chico">Este corte es un ejemplo: cada ${TALLO[p.id].quien || 'árbol'} guarda su propia historia.</p>` : '')
     } else if (lam === 'hoja') {
-      const [t, d] = TIPO_HOJA[q.t]
+      const [t, d] = HOJA_PROPIA[p.id] || TIPO_HOJA[q.t]
       s = h(t) + P(p.hoja) + P(d) + (/espina|escama|penca|vaina/.test(laHoja(p, sp).t) ? '' : `<div class="acciones">${bot('contraluz', Sun, 'Ver a contraluz', !!contraM)}</div>`)
     } else if (lam === 'flor') {
       s = (p.inventada ? panel() : h(p.flor.nombre || 'La flor') + P(p.flor.texto)) + `<div class="formula">${formula(p.flor.formula).map((l) => l.map((y) => (y.sexo ? `<span>${y.sexo}</span>` : `<span><b>${y.t}</b>${y.d}</span>`)).join('')).join('')}</div>` + (q.abre ? perilla('abre', 'Del botón a la flor', 1, 'min="0" max="1" step="any"') : '') + (q.puede ? `<div class="acciones">${bot('desarma', Ungroup, q.abierta ? 'Volver a armar' : 'Desarmar la flor', !!q.abierta)}</div>` : '') + `<div class="verticilos">${q.orden.map((k) => btn('verticilo:' + k, `<b>${q.textos[k][0]}</b><span>${q.textos[k][1]}</span>`, 'v' + k, '', elegido === k)).join('')}</div>`
@@ -428,7 +433,7 @@ void main(){vec2 p=gl_FragCoord.xy*k;float f=n(p*vec2(.22,.9))*.5+n(p*vec2(.8,.1
     e.setAttribute('aria-valuetext', s || '')
     e.style.setProperty('--v', (e.value - e.min) / (e.max - e.min))
     sucio = 2
-    if (!callado && k === 'vida') etiqueta()
+    if (!callado && (k === 'vida' || k === 'mes')) etiqueta()
   }
   // ---------- Letreros con su línea ----------
   let puntos = [], holgura = 0.8
@@ -621,6 +626,8 @@ void main(){vec2 p=gl_FragCoord.xy*k;float f=n(p*vec2(.22,.9))*.5+n(p*vec2(.8,.1
     velo = 1
     v.z = v.zm = 1
     posa(L, true)
+    camara()
+    L.mira?.(v.g, v.c)
     texto()
     etiqueta()
     aire.viento.value = 0.7
@@ -766,6 +773,6 @@ void main(){vec2 p=gl_FragCoord.xy*k;float f=n(p*vec2(.22,.9))*.5+n(p*vec2(.8,.1
     abre, anima, mide, pon, laminasDe,
     cierra() { ++turno; abierto = false; quita(); dedos.clear(); u.papel.value = 0; aire.viento.value = 1; $('estudio').hidden = true },
     actua(op, k) { if (!Object.hasOwn(ORDEN, op)) return false; ORDEN[op](k); ocio = 0; return true },
-    get id() { return p?.id }, get lamina() { return lam }, get abierto() { return abierto }, get L() { return L }, get listo() { return !!L && velo < 0.02 }, get tri() { return R.info.render.triangles },
+    get id() { return p?.id }, get lamina() { return lam }, get abierto() { return abierto }, get L() { return L }, get C() { return C }, get listo() { return !!L && velo < 0.02 }, get tri() { return R.info.render.triangles },
   }
 }

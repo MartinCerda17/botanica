@@ -1,5 +1,6 @@
 // Las plantas del jardín. Los meses son los habituales donde se indica en «calendario»; el clima los adelanta o atrasa.
 // texto: es lo que se lee y lo que se narra. formula: K cáliz, C corola, A androceo, G gineceo, P perigonio; () = piezas unidas; ∞ = muchas; subrayado = ovario súpero.
+import { nuevas } from './nuevas/datos.js'
 const MX = 'centro de México'
 export const COLECCIONES = [
   { id: 'lago', nombre: 'El lago', col: '#2f7f86', idea: 'Las que viven con los pies en el agua' },
@@ -9,18 +10,21 @@ export const COLECCIONES = [
   { id: 'flor', nombre: 'Árboles en flor', col: '#8a5fb0', idea: 'Las que pintan las calles' },
   { id: 'mundo', nombre: 'Árboles del mundo', col: '#a65f34', idea: 'Gigantes, ancianos y sobrevivientes' },
   { id: 'flores', nombre: 'Jardín de flores', col: '#c14b71', idea: 'Colores, perfumes y visitantes' },
+  { id: 'raras', nombre: 'Raras y carnívoras', col: '#7a4a8c', idea: 'Trampas, disfraces y récords' },
   { id: 'huerto', nombre: 'Huerto y milpa', col: '#c2902a', idea: 'Lo que llega a tu plato' },
 ]
 export const LINAJES = {
+  musgos: ['Musgos', 'Sin raíces verdaderas, flores ni semillas: se reproducen con esporas'],
   helechos: ['Helechos y parientes', 'Se reproducen con esporas: no hacen flores ni semillas'],
   cicadas: ['Cícadas', 'Semillas en conos, sin flores ni frutos'],
   ginkgos: ['Ginkgos', 'Queda una sola especie en el mundo'],
   coniferas: ['Coníferas', 'Semillas en conos, casi siempre con hojas de aguja o escama'],
+  gnetofitas: ['Gnetofitas', 'Semillas en conos, sin flores ni frutos'],
   basales: ['Angiospermas antiguas', 'De las primeras ramas de las plantas con flor'],
   monocotiledoneas: ['Monocotiledóneas', 'Flores en múltiplos de tres y hojas de nervios paralelos'],
   eudicotiledoneas: ['Eudicotiledóneas', 'Flores casi siempre en múltiplos de cuatro o cinco y hojas de nervios en red'],
 }
-export const VISITAS = { abeja: 'Abejas', abejorro: 'Abejorros', xilocopa: 'Abejas carpinteras', murcielago: 'Murciélagos', colibri: 'Colibríes', escarabajo: 'Escarabajos', mosquita: 'Mosquitas', viento: 'El viento', tejedor: 'Pájaros tejedores', sola: 'Se poliniza sola', picudo: 'Picudos', esfinge: 'Mariposas nocturnas', anteojitos: 'Pájaros anteojitos', mariposa: 'Mariposas' }
+export const VISITAS = { abeja: 'Abejas', abejorro: 'Abejorros', xilocopa: 'Abejas carpinteras', murcielago: 'Murciélagos', colibri: 'Colibríes', escarabajo: 'Escarabajos', mosquita: 'Mosquitas', viento: 'El viento', tejedor: 'Pájaros tejedores', sola: 'Se poliniza sola', picudo: 'Picudos', esfinge: 'Mariposas nocturnas', anteojitos: 'Pájaros anteojitos', mariposa: 'Mariposas', lluvia: 'La lluvia', trips: 'Trips', calandria: 'Calandrias', palomilla: 'Palomillas de la yuca', lemur: 'Lémures', avispa: 'Avispas de los higos', mosca: 'Moscas' }
 export const PLANTAS = [
   // ---------- El lago ----------
   {
@@ -622,6 +626,7 @@ export const PLANTAS = [
     meses: { flor: [2, 3], fruto: [10, 11, 12] }, calendario: 'Puebla',
     saber: ['Un tejocote pesa pocos gramos, pero lleva varias semillas duras.'], pregunta: ['¿Qué quiere decir su nombre?', 'Fruta de piedra.'],
   },
+  ...nuevas,
 ]
 export const PLANTA = Object.fromEntries(PLANTAS.map((p) => [p.id, ((p.modelo ??= p.id), p)]))
 export const MESES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre']

@@ -7,18 +7,25 @@ export const TIPO_RAIZ = {
   extendida: ['Raíces extendidas', 'Corren casi al ras del suelo, muchas veces más allá de la sombra de la copa. Ahí está la mayor parte del agua, el aire y los nutrientes.'],
   pivotante: ['Raíz pivotante', 'Una raíz principal baja derecha y de ella salen las demás. Ancla a la planta y busca agua en lo hondo.'],
   contrafuertes: ['Raíces tabulares', 'En la selva el suelo fértil es delgado. En lugar de bajar, estas raíces se vuelven paredes que sostienen al gigante.'],
-  fibrosa: ['Raíz fibrosa', 'Muchas raíces delgadas del mismo grueso, sin una principal. Amarran la tierra como una red. Es típica de las monocotiledóneas.'],
+  fibrosa: ['Raíz fibrosa', 'Muchas raíces delgadas del mismo grueso, sin una principal. Amarran la tierra como una red. Así son casi todas las monocotiledóneas, y también otras plantas.'],
   zancos: ['Raíces zancudas', 'Salen del tronco y las ramas y se clavan en el lodo. Levantan al árbol y le ayudan a tomar aire, porque el lodo casi no tiene oxígeno.'],
-  rizoma: ['Rizoma', 'Parece raíz, pero es un tallo que crece acostado bajo la tierra. De él salen raíces hacia abajo y hojas nuevas hacia arriba.'],
+  rizoma: ['Rizoma', 'Parece raíz, pero es un tallo que crece acostado bajo la tierra. De él salen raíces hacia abajo y brotes nuevos hacia arriba.'],
   aereas: ['Raíces aéreas', 'No tocan el suelo: se agarran de la corteza de un árbol. Una capa esponjosa, el velamen, absorbe agua de la lluvia y la neblina.'],
+  trepadoras: ['Raíces que trepan', 'Salen a lo largo del tallo y se agarran de la corteza de un árbol. Algunas bajan hasta la tierra y ahí beben agua.'],
   superficial: ['Raíces superficiales', 'Se extienden a pocos centímetros de profundidad para atrapar la lluvia antes de que se evapore.'],
   anchas: ['Raíces anchas', 'Bajan pocos metros, pero se extienden más de treinta a la redonda. Así anclan al gigante y juntan el agua que necesita.'],
   bulbo: ['Bulbo', 'Es un tallo cortito rodeado de hojas gordas llenas de reservas. Con ellas la planta pasa la mala temporada y vuelve a brotar.'],
   tuberculos: ['Raíces tuberosas', 'Raíces engordadas que guardan reservas. En invierno la planta se seca, pero ellas siguen vivas bajo la tierra.'],
   nodulos: ['Raíz con nódulos', 'Esas bolitas son casas de bacterias. Toman nitrógeno del aire y lo convierten en alimento para la planta y para el suelo.'],
+  cormo: ['Cormo', 'Parece raíz, pero es un tallo subterráneo, redondo y macizo, lleno de reservas. De él sale cada hoja nueva.'],
+  rizoides: ['Rizoides', 'No son raíces: son pelitos que sujetan al musgo al suelo.'],
+  flotantes: ['Raíces flotantes', 'Cuelgan en el agua sin tocar el fondo. Parecen plumas y de ahí toman sus minerales.'],
+  columnares: ['Raíces columnares', 'Bajan colgando de las ramas. Al tocar el suelo engordan y se vuelven troncos que sostienen la copa.'],
   papas: ['Tubérculos', 'Las papas no son raíces: son tallos subterráneos hinchados. Sus «ojos» son yemas de las que puede nacer otra planta.'],
   zanahoria: ['Raíz engrosada', 'La zanahoria que te comes es la raíz principal. El primer año guarda azúcar; el segundo la gastaría en florecer.'],
 }
+// Lo que una planta cuenta distinto de su tipo: [título, explicación, { letrero: otro letrero }].
+export const RAIZ_PROPIA = {}
 // Una raíz que avanza con pequeñas desviaciones. baja: cuánto la atrae el fondo.
 function raiz(M, r, p, d, largo, g, { baja = 0.1, ondula = 0.35, ramas = 0, orden = 0, col = CORTEZA, tope = 1e9, nodulo, fin } = {}) {
   const n = max(5, min(14, floor(6 + largo * 3))), l = [], paso = largo / n
@@ -53,6 +60,7 @@ export function raices(M, tipo, { ancho, prof, R }, r) {
       m(nod ? 'Nódulos con bacterias' : 'Raíz principal', c[3].slice(0, 3)); m('Raíces laterales', [A * 0.62, -prof * 0.24, 0.05])
       break
     }
+    case 'columnares':
     case 'extendida':
     case 'contrafuertes':
     case 'anchas':
@@ -60,7 +68,7 @@ export function raices(M, tipo, { ancho, prof, R }, r) {
       const red = tipo === 'superficial', s = red || tipo === 'anchas', b = tipo === 'contrafuertes', n = s ? 9 : 10
       abanico(n, (i, t) => { const l = i % 2 ? 1 : -1; raiz(M, r, [l * R * 0.5, -0.02 - r() * R * 0.4, 0.015 + r() * R * 0.8], [l, s ? -0.05 : -0.1 - t * 0.55, 0.12 + r() * 0.45], A * mezcla(1.02, 0.55, t) * mezcla(0.86, 1.05, r()), R * mezcla(b ? 0.62 : 0.5, 0.2, t), { ...op, baja: s ? 0.02 : 0.1 / A, ondula: s ? 0.16 : 0.26, ramas: s ? 6 : 9 }) })
       if (red) raiz(M, r, [0, -0.01, 0.03], [0.05, -1, 0.05], prof * 0.6, R * 0.4, { ...op, ramas: 5 })
-      m(red ? 'Red a flor de tierra' : 'Raíces que sostienen', [A * 0.55, s ? -prof * 0.05 : -prof * 0.12, 0.05]); m('Raíces finas: beben agua', [-A * 0.72, -prof * (s ? 0.12 : 0.3), 0.05])
+      m(red ? 'Red a flor de tierra' : tipo === 'columnares' ? 'Cada columna echa sus raíces' : 'Raíces que sostienen', [A * 0.55, s ? -prof * 0.05 : -prof * 0.12, 0.05]); m('Raíces finas: beben agua', [-A * 0.72, -prof * (s ? 0.12 : 0.3), 0.05])
       break
     }
     case 'rizoma': {
@@ -89,6 +97,20 @@ export function raices(M, tipo, { ancho, prof, R }, r) {
       m('Raíz tuberosa: su alacena', [prof * 0.3, -prof * 0.34, 0.1]); m('Raíces finas', [-prof * 0.28, -prof * 0.42, 0.03])
       break
     }
+    case 'flotantes': m('Raíces que cuelgan en el agua', [-A * 0.3, prof * 0.95, 0.05]); break
+    case 'cormo': {
+      const w = prof * 0.26, y0 = -prof * 0.5
+      M.con(new T.Matrix4().makeTranslation(0, y0, w * 0.5), () => M.torno(34, 20, (v, a) => { const q = sin(PI * limita(v * 0.96 + 0.02)); return [w * pow(q, 0.55) * (1 + 0.03 * sin(a * 3 + v * 6)), w * 1.25 * (v - 0.5)] }, { col: (u, v) => rampa(['#6f4f31', '#8d6a45', '#a5845b', '#7c5c3b'], limita(v + 0.1 * sin(v * 70) + 0.06 * sin(u * 40))), dat: [CLASE.tallo, 0.03, 0.2, r()] }))
+      M.tubo([[0, y0 + w * 0.5, w * 0.5, w * 0.34], [0, y0 * 0.5, w * 0.3, max(R, w * 0.24)], [0, 0, 0.01, max(R, w * 0.2)]], 14, { col: (u, v) => rampa(['#e9dfc0', '#b7c286', '#8fa763'], v), dat: dato(r) })
+      abanico(30, (i, t) => { const a = (t - 0.5) * 2.6; raiz(M, r, [sin(a) * w * 0.7, y0 + w * 0.46, w * (0.4 + r() * 0.4)], [sin(a) * 1.6, -0.15 - r() * 0.4, r() * 0.4], prof * mezcla(0.4, 0.8, r()), w * 0.05, { ...op, baja: 0.5 / prof, ramas: 3, col: JOVEN }) })
+      m('Cormo: un tallo lleno de reservas', [w * 0.75, y0, w * 1.1]); m('Raíces: salen de arriba', [-w * 1.7, y0 + w * 0.1, 0.03])
+      break
+    }
+    case 'rizoides': {
+      fibras(90, prof * 0.3, max(prof * 0.0016, 0.00004), -0.002, A * 1.1)
+      m('Rizoides: pelitos que sujetan', [A * 0.3, -prof * 0.12, 0.03 * prof])
+      break
+    }
     case 'papas': {
       fibras(20, prof * 0.75, prof * 0.007)
       const L = [[-0.62, -0.3], [0.5, -0.24], [0.74, -0.46], [-0.34, -0.52], [0.22, -0.58], [-0.82, -0.52]]
@@ -110,7 +132,7 @@ export function raices(M, tipo, { ancho, prof, R }, r) {
     }
     case 'aereas': {
       // Una rama con corteza sostiene a la orquídea; sus raíces la abrazan.
-      const g = prof * 0.24, y = -g * 0.95
+      const g = min(prof * 0.24, A * 0.13), y = -g * 0.95
       M.tubo([-1, -0.6, -0.2, 0.2, 0.6, 1].map((t) => [t * A * 1.02, y + sin(t * 2) * g * 0.16, 0, g * (1 + 0.08 * sin(t * 9))]), 26, { col: (u, v) => rampa(['#4c3b2a', '#7a6349', '#927a5b'], limita(0.5 + 0.35 * sin(u * 60 + sin(v * 40)) + 0.2 * sin(v * 130))), dat: [CLASE.tallo, 0, 0.12, 0.5] })
       abanico(15, (i, t) => { const s = (t - 0.5) * 2, f = 0.4 + r() * 0.8, l = []; for (let k = 0; k <= 12; k++) { const u = k / 12, a = -u * (2.2 + r() * 0.12) * f, R1 = g * 1.04; l.push([s * A * (0.12 + 0.6 * u) + sin(u * 9 + i) * 0.006, y + cos(a) * R1, -sin(a) * R1, prof * 0.012 * (1 - u * 0.3)]) } M.tubo(l, 7, { col: (u, v) => rampa(['#c9cdb6', '#e3e6d6', '#a9c07c'], pow(v, 5)), dat: dato(r) }) })
       abanico(5, (i, t) => { const x = (t - 0.5) * A; M.tubo([[x * 0.4, y + g * 0.7, g * 0.7, prof * 0.012], [x, y - g * 0.6, g * 1.25, prof * 0.012], [x * 1.2, y - g * 1.8, g * 1.1, prof * 0.011], [x * 1.25, y - g * (2.4 + r()), g * 1.15, prof * 0.004]], 7, { col: (u, v) => rampa(['#d5d8c6', '#e7e9dc', '#8fb36a'], pow(v, 4)), dat: dato(r) }) })
@@ -119,7 +141,7 @@ export function raices(M, tipo, { ancho, prof, R }, r) {
     }
     default:
       fibras(tipo === 'zancos' ? 46 : 38, prof * 0.86, max(R * 0.09, prof * 0.006), -0.01, max(R, prof * 0.05))
-      m(tipo === 'zancos' ? 'Raíces en el lodo' : 'Raíces todas parecidas', [prof * 0.24, -prof * 0.42, 0.03])
+      m(tipo === 'zancos' ? 'Raíces en el lodo' : tipo === 'trepadoras' ? 'Raíces que llegaron al suelo' : 'Raíces todas parecidas', [prof * 0.24, -prof * 0.42, 0.03])
   }
   return puntos
 }

@@ -1,6 +1,6 @@
 # Botánica: guía para agentes
 
-Un jardín con 74 plantas que cambia con los meses y se estudia por dentro. Lee primero el [estándar de desarrollo](https://github.com/MartinCerda17/MartinCerda17.github.io/blob/main/ESTANDAR.md). Si las salas están juntas en tu computadora, es `../MuseoDeMundos/ESTANDAR.md`.
+Un jardín con 132 plantas que cambia con los meses y se estudia por dentro. Lee primero el [estándar de desarrollo](https://github.com/MartinCerda17/MartinCerda17.github.io/blob/main/ESTANDAR.md). Si las salas están juntas en tu computadora, es `../MuseoDeMundos/ESTANDAR.md`.
 
 ## Reglas que no cambian
 
@@ -17,9 +17,14 @@ Un jardín con 74 plantas que cambia con los meses y se estudia por dentro. Lee 
 - Aquí vive lo que comparten todas las salas: `src/vivo` (plantas y paisaje) y `src/comun` (música, voz, botón «atrás» y guía). Después de cambiarlo: `npm run motor`, compilar las salas vecinas y correr sus pruebas.
 - Al agregar una especie o cambiar su follaje: `npm run lejanos -- id`, para que de lejos tenga el mismo color.
 - `src/plantas.js` son las fichas, `src/fuentes.js` sus fuentes y `src/vivo/{jardin,especies,antiguas}.js` la forma de cada especie, en números.
+- `src/nuevas` guarda las 58 plantas que llegaron después, en nueve grupos: `<grupo>-datos.js` son sus fichas y fuentes, y `<grupo>.js`, sus dibujos. `indice.js` los suma a las tablas del jardín. `compilar.mjs` arma con ellos `docs/nuevas.js`, que baja junto con la página, y `trae.js` lo espera. Para una planta nueva, sigue este camino.
+- Si una planta es distinta de lo que dice su tipo, trae su propio texto: `dice` y `rot` en `tallos`, `diceRaiz` y `diceHoja`. Revisa los textos generales antes de darla por buena: no todas las «monocotiledóneas» ni todos los anillos se portan igual.
+- Las fotos del Herbario están en `docs/plantas` y las de la tira del jardín, más chicas, en `docs/tira`. Las dos salen de `npm run miniaturas`.
+- `src/plano.js` siembra. En el pétalo de flores, los bulbos van entre las camas de verano para que abril no se vea en pura tierra.
 - La temporada de una planta son cuatro valores: hoja, flor, otoño y fruto. Cada hoja decide completa si se ve; si sus esquinas decidieran por separado, se estiraría por todo el cielo. `pruebas/datos.mjs` lo vigila.
-- Quince plantas nacen y se secan cada año: sus fechas están en `CICLO`, en `src/tiempo.js`. Las que se ven bien de lejos crecen de tamaño, con todas sus hojas; las demás, por partes (`crece` y `adulta`, en `src/parque.js`). Si eliges una que todavía es semilla, los meses avanzan hasta su flor (`nace`, en `src/mirador.js`).
+- Muchas plantas nacen y se secan cada año: sus fechas están en `CICLO`, en `src/tiempo.js`, y las de las nuevas, en `ciclo`, dentro de sus fichas. Las que se ven bien de lejos crecen de tamaño, con todas sus hojas; las demás, por partes (`crece` y `adulta`, en `src/parque.js`). Si eliges una que todavía es semilla, los meses avanzan hasta su flor (`nace`, en `src/mirador.js`).
 - `src/vivo/giro.js` es la rueda para girar la vista y `src/vivo/noche.js`, la neblina y las luciérnagas; Mesozoico también las usa. Aquí las luciérnagas solo salen de junio a agosto, con las lluvias.
+- `npm test -- hallazgos` guarda lo que alguien encontró a ojo: macetas a la vista, letreros en su pieza, calendario derecho. Una falla nueva se agrega ahí, y con `FOTOS=carpeta` deja capturas.
 - `src/vivo/ritmo.js` decide la calidad según el equipo y la baja si no alcanza. Lo prueba `pruebas/ritmo.mjs`, sin navegador.
 - Lo que se abre encima del jardín se cuenta en `capas` y se cierra en `cierra`, en `src/main.js`. De ahí sale lo que hace «atrás».
 - Los pasos del recorrido están en `src/guia.js` y lo que cada uno necesita de la sala, en `src/main.js`. Cada paso se cumple haciéndolo, nunca solo: `pruebas/guia.mjs` los hace todos con ratón y dedo, y con `FOTOS=carpeta` toma una foto de cada uno.

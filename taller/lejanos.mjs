@@ -18,6 +18,6 @@ try {
   await p.goto('file://' + pagina + '?calibra' + (especies.length ? '&sp=' + especies.join(',') : ''), { waitUntil: 'domcontentloaded' }); await p.waitForFunction('window.listo', { timeout: 300000 })
   for (const k in tabla) console.log(k.padEnd(15), 'antes', String(LEJOS[k] ?? 'sin valores').padEnd(22), 'ahora', String(tabla[k]))
   const T = { ...LEJOS, ...tabla }
-  if (!ve) fs.writeFileSync('src/vivo/lejos.js', '// Color y umbral con los que el retrato lejano de cada especie iguala a su malla. Lo escribe taller/lejanos.mjs.\nexport const LEJOS = {\n' + Object.keys(T).sort().map((k) => `  ${k}: [${T[k].join(', ')}],\n`).join('') + '}\n')
+  if (!ve) fs.writeFileSync('src/vivo/lejos.js', '// Color y umbral con los que el retrato lejano de cada especie iguala a su malla. Lo escribe taller/lejanos.mjs.\nexport const LEJOS = {\n' + Object.keys(T).sort().map((k) => `  ${/-/.test(k) ? `'${k}'` : k}: [${T[k].join(', ')}],\n`).join('') + '}\n')
 } finally { fs.rmSync(pagina); await Promise.race([chrome.close(), new Promise((r) => setTimeout(r, 1500))]); chrome.process()?.kill('SIGKILL') }
 process.exit(0)

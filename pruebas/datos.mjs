@@ -7,6 +7,7 @@ import { CLASES } from '../src/clases.js'
 import { CLAVE, JUEGAN } from '../src/clave.js'
 import { PARIENTES } from '../src/parientes.js'
 import { anual, crecido } from '../src/tiempo.js'
+import { Malla, semilla } from '../src/vivo/base.js'
 const cols = new Set(COLECCIONES.map((c) => c.id)), hay = (f) => fs.existsSync('docs/' + f)
 assert.equal(new Set(PLANTAS.map((p) => p.id)).size, PLANTAS.length, 'ids repetidos')
 for (const p of PLANTAS) {
@@ -16,7 +17,7 @@ for (const p of PLANTAS) {
   for (const [k, l] of Object.entries(p.meses || {})) if (Array.isArray(l)) for (const m of l) assert(Number.isInteger(m) && m >= 1 && m <= 12, di('mes ' + m + ' en ' + k))
   for (const v of p.visita || p.visitas || []) assert(VISITAS[v], di('visita ' + v))
   const F = FUENTES[p.id]; assert(F?.[0] && /^https:\/\//.test(F[1]), di('sin fuente'))
-  assert(hay(`plantas/${p.id}.webp`), di('falta su miniatura'))
+  for (const d of ['plantas', 'tira']) assert(hay(`${d}/${p.id}.webp`), di('falta su miniatura en ' + d))
   // Una planta de temporada se seca poco a poco: no desaparece de golpe al pasar de diciembre a enero.
   if (anual(p.modelo)) { const a = crecido(p.modelo, 11.999), b = crecido(p.modelo, 0.001); assert(Math.abs(a - b) < 0.02, di(`salta de ${a.toFixed(2)} a ${b.toFixed(2)} en año nuevo`)) }
 }
@@ -41,6 +42,7 @@ if (fs.existsSync('../Mesozoico/src/flora.js')) {
   for (const f of Object.values(FLORA)) for (const h of [].concat(f.hoy?.id ?? f.hoy ?? [])) { const id = typeof h === 'string' ? h : h.id; if (id && /^[a-z-]+$/.test(id)) { assert(PLANTA[id], 'el Mesozoico enlaza a ' + id); cruces++ } }
 }
 // Las hojas y flores son cartas: sus esquinas nacen, abren y caen juntas. Si una decidiera distinto, la carta se estiraría por todo el cielo.
+await import('../src/nuevas/indice.js')
 const [{ ANTIGUAS }, { ESPECIES }, { JARDIN }, { esqueleto, follaje }] = await Promise.all(['antiguas', 'especies', 'jardin', 'arbol'].map((n) => import(`../src/vivo/${n}.js`)))
 let cartas = 0
 for (const [id, sp] of Object.entries({ ...ESPECIES, ...ANTIGUAS, ...JARDIN })) {
@@ -56,10 +58,12 @@ for (const [id, sp] of Object.entries({ ...ESPECIES, ...ANTIGUAS, ...JARDIN })) 
     assert(fuera.count === uvH.count); cartas += I.length / 3; g.dispose()
   }
 }
-// De lejos ninguna planta se borra: hasta la más chica conserva dos cartas en cada distancia.
+// De lejos ninguna planta se borra: hasta la más chica conserva dos cartas en cada distancia, o su cuerpo macizo si no usa cartas.
 for (const [id, sp] of Object.entries({ ...ESPECIES, ...ANTIGUAS, ...JARDIN })) if (sp.mata) for (let v = 1; v <= 4; v++) for (const l of [1, 2]) {
   const g = follaje(esqueleto(sp, v), sp, l, 1, 1, 0), n = g ? g.index.count / (l > 1 ? 6 : 12) : 0
-  assert(n >= 2, `${id}, variante ${v}: solo ${n} cartas en la distancia ${l}`); g.dispose()
+  if (sp.mata.desde > 2) { const M = new Malla(); sp.cuerpo(M, semilla((sp.semilla || 1) * 53 + v * 7), l, esqueleto(sp, v)); assert(M.idx.length > 120, `${id}, variante ${v}: sin cuerpo en la distancia ${l}`) }
+  else assert(n >= 2, `${id}, variante ${v}: solo ${n} cartas en la distancia ${l}`)
+  g?.dispose()
 }
 // La decisión de qué carta se ve tampoco puede usar vida.z, que es distinto en cada esquina y solo sirve para mecerla.
 const decide = { materia: ['vec3 hojaPunto(', 'return talla<.002?vec3(1e5):position+fuera.xyz*tam*talla;}\n`'], lejano: ['void main(){float cual=floor(vida.y', 'vec3 p=position'] }

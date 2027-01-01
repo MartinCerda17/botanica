@@ -1,5 +1,7 @@
+import { junta } from './nuevas/datos.js'
 // Plantas de la sala Mesozoico emparentadas con las de este jardín: [ruta, nombre].
 export const PARIENTES = {
+  ...junta('parientes'),
   'helecho-arborescente': [['rexoxilon','Árbol de Dicroidium (Triásico)'],['dicksonia','Helecho arborescente (Jurásico)'],['weichselia','Weichselia (Cretácico)'],['tempskya','Tempskya (Cretácico)']],
   'ahuehuete': [['protojuniperoxylon','Pariente antiguo del ciprés (Triásico)'],['braquifilum','Brachyphyllum (Jurásico)'],['pseudofrenelopsis','Pseudofrenelopsis (Cretácico)'],['conifera-c','Conífera de Cloverly (Cretácico)'],['taxodioxylon','Pariente del ahuehuete (Cretácico)']],
   'cicada': [['michelilloa','Cícada de Ischigualasto (Triásico)'],['zamites','Zamites (Triásico)'],['cicadeoidea','Cycadeoidea (Jurásico)'],['ptilofilum','Ptilophyllum (Jurásico)'],['nilsonia','Nilssonia (Jurásico)'],['nilssoniocladus','Nilssoniocladus (Cretácico)'],['cicada-k','Cícada (Cretácico)']],

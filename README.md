@@ -2,16 +2,16 @@
 
 **[Entrar al jardín](https://martincerda17.github.io/botanica/)** · [Estudiar una flor por dentro](https://martincerda17.github.io/botanica/#jacaranda/flor) · [Herbario](https://martincerda17.github.io/botanica/#herbario) · [Laboratorio](https://martincerda17.github.io/botanica/#laboratorio) · [Para la clase](https://martincerda17.github.io/botanica/#clase) · [Museo de Mundos](https://martincerda17.github.io/)
 
-Un jardín vivo con 74 plantas: árboles, flores, frutas y verduras. Cambia con los meses: mueve el calendario y verás qué florece, qué da fruto y quién se queda sin hojas. Siempre abre en abril, con las jacarandas en flor. Todo se dibuja con código en tu equipo: no hay fotos ni modelos descargados.
+Un jardín vivo con 132 plantas: árboles, flores, frutas y verduras. Cambia con los meses: mueve el calendario y verás qué florece, qué da fruto y quién se queda sin hojas. Siempre abre en abril, con las jacarandas en flor. Todo se dibuja con código en tu equipo: no hay fotos ni modelos descargados.
 
 ![El jardín de Botánica junto al lago](docs/jardin.jpg)
 
 ## Qué se puede hacer
 
-- **Pasear por el jardín.** Ocho colecciones alrededor de un lago. Se mira desde arriba, se gira con la rueda de flechas o se camina entre los árboles, de día, de tarde o de noche. El telescopio lleva a la orilla del lago, a ver la luna.
+- **Pasear por el jardín.** Nueve colecciones alrededor de un lago, con un invernadero de plantas raras. Se mira desde arriba, se gira con la rueda de flechas o se camina entre los árboles, de día, de tarde o de noche. El telescopio lleva a la orilla del lago, a ver la luna.
 - **Mover los meses.** Se ve qué florece, qué da fruto y quién pierde sus hojas. «Ver pasar el año» recorre los doce.
 - **Estudiar por dentro.** Cada planta tiene hasta cinco láminas en 3D: planta, tronco, hoja, flor y fruto. La planta crece desde la semilla, la flor se desarma por piezas y el tronco muestra sus anillos.
-- **Herbario.** Las 74 plantas ordenadas por colección, por parentesco o de la A a la Z.
+- **Herbario.** Las 132 plantas ordenadas por colección, por parentesco o de la A a la Z.
 - **Laboratorio.** Una hoja que fabrica azúcar, el ángulo de oro, una clave para identificar hojas, qué parte de la planta te comes y una flor que inventas para tu visitante.
 - **Clase.** Diez lecciones paso a paso, con preguntas para el grupo y guía para imprimir.
 - **Aprender a usarla.** El botón «Guía» te lleva por la sala en nueve pasos: mueves el jardín, traes la noche y desarmas una flor. También dice cómo se maneja con ratón, dedo y teclado.
@@ -32,7 +32,7 @@ Para proponer una corrección, incluye el nombre de la planta, el cambio y un en
 | Orden | Para qué |
 | --- | --- |
 | `npm run build` | Compila `src` en `docs/index.html` |
-| `npm test` | Datos, peso, ritmo, jardín, gestos, páginas, clases, láminas, sonido, botón «atrás», tamaños de pantalla, recorrido de la guía y fluidez. Tarda alrededor de dos minutos |
+| `npm test` | Datos, peso, ritmo, jardín, gestos, páginas, clases, láminas, sonido, botón «atrás», tamaños de pantalla, recorrido de la guía y fluidez. Tarda alrededor de tres minutos |
 | `npm run miniaturas` | Vuelve a dibujar plantas, hojas, flores, frutos y raíces en `docs` |
 | `npm run lejanos` | Iguala el color de los árboles lejanos con el que tienen de cerca. Hace falta al agregar una especie |
 | `npm run motor` | Reparte a las otras salas lo que comparten: `src/vivo`, `src/comun` y los dinosaurios de la portada |
@@ -43,7 +43,8 @@ Para proponer una corrección, incluye el nombre de la planta, el cambio y un en
 - `src/guia.js` son los pasos del recorrido.
 - `src/comun` es la música, la voz, el botón «atrás» y la guía de todas las salas. La música se compone en el navegador, así que no pesa nada.
 - `src/vivo/jardin.js`, `especies.js` y `antiguas.js` describen cada especie con números: altura, corteza, forma de la hoja, copa y calendario.
-- `src/parque.js` siembra el jardín, `src/mirador.js` es su interfaz y `src/estudio.js` prepara las láminas.
+- `src/nuevas` son las 58 plantas que llegaron después: cada grupo trae sus fichas (`-datos.js`) y sus dibujos. Los dibujos viajan aparte, en `docs/nuevas.js`, para que la página entre ligera.
+- `src/plano.js` dice dónde va cada planta. `src/parque.js` siembra el jardín, `src/mirador.js` es su interfaz y `src/estudio.js` prepara las láminas.
 - `taller` tiene los programas que dibujan las miniaturas y la portada.
 
 El [estándar de desarrollo](https://github.com/MartinCerda17/MartinCerda17.github.io/blob/main/ESTANDAR.md) explica cómo se construyen las salas.

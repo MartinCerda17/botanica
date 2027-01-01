@@ -16,6 +16,7 @@ const mide = () => {
     return ![[0, -m], [0, m], [-m, 0], [m, 0]].every(([a, c]) => da(a, c))
   }).map((x) => (x.dataset.ir || x.textContent.slice(0, 20)) + ' ' + Math.round(x.getBoundingClientRect().height))
   const nav = c('#cabeza nav'); if (nav) for (const x of document.querySelectorAll('#cabeza nav button')) if (x.getBoundingClientRect().right > nav.right - 1) fuera.push('menú: ' + x.textContent)
+  const fila = c('#lamina .laminas'); if (fila) for (const x of document.querySelectorAll('#lamina .laminas button')) if (x.getBoundingClientRect().right > fila.right + 1) fuera.push('parte: ' + x.textContent)
   const pg = document.getElementById('pagina')
   return { mal: mal.map((x) => x.join(' con ')), fuera: [...new Set(fuera)], chicos: [...new Set(chicos)], tapados: [...new Set(tapados)], ancho: Math.max(document.documentElement.scrollWidth - w, pg.open ? pg.scrollWidth - pg.clientWidth : 0) }
 }

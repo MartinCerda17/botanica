@@ -11,7 +11,7 @@ const abre = async () => { const p = await nav.newPage(); p.on('pageerror', (e) 
 const p0 = await abre(), L = await p0.evaluate(() => window.lista), flores = [...new Set(PLANTAS.map((p) => p.flor && (p.flor.modelo || (L.flores.includes(p.modelo) && p.modelo))).filter(Boolean))], frutos = [...new Set(PLANTAS.map((p) => p.fruto?.modelo).filter(Boolean))]
 const tareas = [...PLANTAS.map((p) => ['plantas', p.id, 'planta', p.id]), ...[...flores, 'inventada'].map((f) => ['flores', f, 'flor', f]), ...[...frutos, ...['girasol'].filter((f) => !frutos.includes(f))].flatMap((f) => [['frutos', f, 'fruto', f, false], ['frutos', f + '-corte', 'fruto', f, true]]), ...Object.keys(CLAVE).map((h) => ['hojas', h, 'hoja', h]), ['hojas', 'espinaca', 'hoja', 'espinaca'], ...['papa', 'zanahoria', 'dalia', 'cebolla'].map((h) => ['raices', h, 'raiz', h])].filter(([d, n]) => (!cual || d === cual) && (!ids.length || ids.includes(n)))
 let total = 0
-const uno = async (p) => { for (let t; (t = tareas.shift()); ) { const [d, n, f, ...a] = t, u = await p.evaluate((f, a) => window[f](...a), f, a), b = Buffer.from(u.split(',')[1], 'base64'); fs.mkdirSync('docs/' + d, { recursive: true }); fs.writeFileSync(`docs/${d}/${n}.webp`, b); total += b.length } }
+const uno = async (p) => { for (let t; (t = tareas.shift()); ) { const [d, n, f, ...a] = t, u = [].concat(await p.evaluate((f, a) => window[f](...a), f, a)); for (const [i, c] of [d, 'tira'].entries()) if (u[i]) { const b = Buffer.from(u[i].split(',')[1], 'base64'); fs.mkdirSync('docs/' + c, { recursive: true }); fs.writeFileSync(`docs/${c}/${n}.webp`, b); total += b.length } } }
 const n = tareas.length
 await Promise.all([uno(p0), abre().then(uno), abre().then(uno)])
 // La plancha se rehace con lo que haya en docs/hojas.

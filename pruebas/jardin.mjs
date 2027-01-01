@@ -3,7 +3,7 @@ import { abre, assert, espera } from './base.mjs'
 const { p, errores, cierra, haz, toca, hasta, di } = await abre('', { w: 1280, h: 768 })
 try {
   await di(() => jardin.P.termina())
-  assert.equal(await di(() => jardin.plantas.length), 74)
+  assert.equal(await di(() => jardin.plantas.length), 132)
   // Tocar el dibujo abre la ficha de lo que se ve ahí, aunque ya haya otra planta elegida.
   await haz('mes:7', 100)
   await hasta(() => Math.abs(jardin.P.mes - 7.5) < 0.05)

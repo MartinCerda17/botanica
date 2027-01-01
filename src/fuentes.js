@@ -1,5 +1,7 @@
 // Una fuente principal por especie; algunas llevan dos. La revisión se hizo el 30 de diciembre de 2026.
+import { junta } from './nuevas/datos.js'
 export const FUENTES = {
+  ...junta('fuentes'),
   ahuehuete: ["Flora of the World (datos POWO)", "https://floraoftheworld.org/taxons/78338099-0328-3f4c-8e99-0a699aa13683"],
   nenufar: ["Biología reproductiva de N. ampla (SciELO)", "https://hml-ve.scielo.org/scielo.php?script=sci_arttext&pid=S0084-59062008000200013"],
   "cola-de-caballo": ["Flora of North America (copia SEINet)", "https://biokic4.rc.asu.edu/sandbox/dev/taxa/index.php?tid=12867"],

@@ -38,7 +38,7 @@ export function formula(f) {
       if (sexo[q]) { l.push({ sexo: sexo[q], t: q }); continue }
       if (q === 'corona') { l.push({ t: 'Corona', d: 'de filamentos', v: 2 }); continue }
       const [g, uno, dos] = PARTE[q[0]], r = q.slice(1).trim(), num = r.replace(/[()]/g, '').split('+').map((y) => (y === '∞' ? Infinity : +y || 0)), tot = num.reduce((a, b) => a + b, 0), un = r.includes('(')
-      l.push({ t: q, g, v: { K: 1, C: 2, P: 2, A: 3, G: 4 }[q[0]], n: tot, d: (tot === Infinity ? 'muchos ' + dos : tot + ' ' + (tot === 1 ? uno : dos)) + (un && tot !== 1 ? (r.includes('+') && r.indexOf('+') > r.indexOf(')') ? ', casi todos unidos' : ' unidos') : r.includes('+') ? ' en ' + num.length + ' vueltas' : '') })
+      l.push({ t: q, g, v: { K: 1, C: 2, P: 2, A: 3, G: 4 }[q[0]], n: tot, d: !r ? dos : (tot === Infinity ? 'muchos ' + dos : tot + ' ' + (tot === 1 ? uno : dos)) + (un && tot !== 1 ? (r.includes('+') && r.indexOf('+') > r.indexOf(')') ? ', casi todos unidos' : ' unidos') : r.includes('+') ? ' en ' + num.length + ' vueltas' : '') })
     }
     return l
   })
